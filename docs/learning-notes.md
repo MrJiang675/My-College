@@ -207,3 +207,31 @@ if (!target || (!background && !selectedEntries.length)) return
 ```
 
 短主题与原文精读是两种证据模式：主题可以用通识解释且标明来源性质，讲义核对必须保留可匹配原句。UI不能用“无引用”一刀切覆盖短主题答案。通知结果折叠原文时要保留完整内容和定位能力，摘要不等于删除证据。交互夹具测试只能证明请求和展示逻辑，不能证明真实模型质量或公网网络可用性。
+
+
+## 2026-11-29：路由沉浸布局、取消与抓取结果契约
+
+- 路由meta是派生展示状态：实验台隐藏导航，不必写入全局折叠偏好，退出路由自然恢复。若直接把sidebarCollapsed永久改成true，返回时会丢失用户原状态。
+- 宽屏不等于仅给iframe写width:100%；父级的margin-left、padding、两侧grid列也必须同步释放。这里移除常驻列，把辅助功能放进el-drawer，画布仍保持sandbox=allow-scripts和不透明来源隔离。
+- AbortController是异步资源生命周期工具。退出按钮先abort，组件卸载也abort；已有sequence版本号拦住晚到结果，防止旧生成覆盖新输入。取消和失败应分别展示。
+
+```ts
+// 之前：常驻两侧面板，画布只占中间列。
+// 现在：布局仅由当前路由派生，不改用户偏好。
+const immersiveLab = computed(() => route.meta.immersiveLab === true)
+// 固定fast属于请求约束；隐藏select还不够，发送时也必须固定。
+simulateStream({ ...state.draft, reasoningMode: 'fast' }, ...)
+```
+
+- 抓取结果分为列表与正文：新增links为结构化字段，不能把门户导航直接塞进“通知正文”。同域并不代表每个链接都是通知，需去重、剔除附件/脚本，优先文章路径和真实title；详情正文容器的嵌套标签需要配对，不能用第一个闭合div截断。
+- 前端自定义事件传参只是第一步。父组件必须更新实际v-model，再nextTick等待DOM更新，切回对应步骤后滚动/聚焦，否则“成功提取”仍可能看不到正文。
+
+```ts
+async function fetchedNotice(source: string, name: string) {
+  loadNoticeScenario(source, name) // 写入正文并清理旧分析/材料
+  await nextTick()
+  noticeDashboard.value?.focusSource()
+}
+```
+
+- fixture测试可验证接口契约、状态和交互，不能证明公网DNS、真实模型和任意高校页面都可用。本机198.18.x.x是保留网段，不能为了通过抓取验收而移除SSRF保护。

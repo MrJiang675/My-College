@@ -1,29 +1,25 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { moduleGuides, type ModuleGuideKey } from '@/constants/moduleGuides'
+import PageHeroBanner from './ui/PageHeroBanner.vue'
+import NumberTicker from './ui/NumberTicker.vue'
 import ModuleGuidePopover from './ModuleGuidePopover.vue'
 
 const props = defineProps<{
   guideKey: ModuleGuideKey
   eyebrow?: string
   hideGuide?: boolean
+  metrics?: { label: string; value: number; suffix?: string }[]
 }>()
 
 const guide = computed(() => moduleGuides[props.guideKey])
 </script>
 
 <template>
-  <header class="module-guide-header">
-    <div class="module-guide-header__copy">
-      <p v-if="eyebrow" class="module-guide-header__eyebrow">{{ eyebrow }}</p>
-      <h1>{{ guide.title }}</h1>
-      <p class="module-guide-header__subtitle">{{ guide.subtitle }}</p>
-    </div>
-    <div class="module-guide-header__actions">
-      <slot name="actions" />
-      <ModuleGuidePopover v-if="!hideGuide" :guide-key="guideKey" />
-    </div>
-  </header>
+  <PageHeroBanner class="module-guide-header" :title="guideKey === 'college' ? '你好，今天从哪件事开始？' : guide.title" :subtitle="guide.subtitle" :icon="guideKey" :eyebrow="eyebrow">
+    <div v-if="metrics?.length" class="hero-kpis"><div v-for="metric in metrics" :key="metric.label"><strong><NumberTicker :value="metric.value" :suffix="metric.suffix || ''"/></strong><small>{{metric.label}}</small></div></div>
+    <div class="module-guide-header__actions"><slot name="actions"/><ModuleGuidePopover v-if="!hideGuide" :guide-key="guideKey"/></div>
+  </PageHeroBanner>
 </template>
 
 <style scoped>
@@ -70,3 +66,5 @@ const guide = computed(() => moduleGuides[props.guideKey])
   .module-guide-header__actions { width: 100%; justify-content: flex-start; }
 }
 </style>
+
+<style scoped>.hero-kpis{display:flex;gap:8px}.hero-kpis>div{padding:10px 14px;background:#ffffff0d;border:1px solid #a5f3fc26;border-radius:12px;min-width:80px}.hero-kpis strong,.hero-kpis small{display:block}.hero-kpis strong{font-size:22px;color:#fff}.hero-kpis small{font-size:10px;color:#c1dbe6;margin-top:4px}.module-guide-header__actions{display:flex;gap:8px;flex-wrap:wrap}</style>

@@ -13,7 +13,8 @@ with sync_playwright() as p:
  page.route(BASE+'/api/**',mock);page.goto(BASE+'/preview?module=opps')
  url=page.get_by_role('textbox',name='官网通知链接',exact=True);url.fill('https://www.example.edu.cn/')
  page.get_by_role('button',name='抓取正文',exact=True).click();page.get_by_text('已提取',exact=False).first.wait_for()
- assert '建议粘贴具体通知详情页链接' in page.locator('.fetch-status').inner_text()
+ assert '已成功抓取并填入' in page.locator('.fetch-status').inner_text()
+ assert page.get_by_role('textbox',name='通知原文',exact=True).input_value()=='通知正文：欢迎查看本校公开招生通知。'*20
  mode[0]='error';page.get_by_role('button',name='抓取正文',exact=True).click();page.locator('.fetch-status.failed').wait_for();assert '403' in page.locator('.fetch-status').inner_text()
  mode[0]='cancel';page.get_by_role('button',name='抓取正文',exact=True).click();page.get_by_role('button',name='取消',exact=True).click();page.get_by_text('已取消抓取',exact=False).wait_for();assert page.get_by_role('button',name='抓取正文',exact=True).is_enabled()
  page.get_by_role('button',name='载入竞赛招募样例',exact=True).click()

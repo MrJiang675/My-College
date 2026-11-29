@@ -4,6 +4,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import http from '@/api/http'
 import ContextualAssistantDrawer from '@/components/ContextualAssistantDrawer.vue'
+import BrandIcon from '@/components/ui/BrandIcon.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import { moduleGuides, type ModuleGuideKey } from '@/constants/moduleGuides'
 
@@ -63,6 +64,7 @@ function askAssistant() {
 }
 
 // ── 侧边栏折叠 ──
+const immersiveLab = computed(() => route.meta.immersiveLab === true)
 const sidebarCollapsed = ref(window.matchMedia('(max-width: 768px)').matches)
 const compactMedia = window.matchMedia('(max-width: 768px)')
 function syncCompact(event: MediaQueryListEvent) {
@@ -254,10 +256,10 @@ function navigateTo(path: string) {
 </script>
 
 <template>
-  <div class="app-layout" :class="{ collapsed: sidebarCollapsed }">
+  <div class="app-layout" :class="{ collapsed: sidebarCollapsed, 'immersive-lab': immersiveLab }">
     <ContextualAssistantDrawer v-model:open="assistantVisible" />
     <!-- ── 侧边栏 ── -->
-    <aside class="sidebar">
+    <aside v-show="!immersiveLab" class="sidebar">
       <!-- Logo -->
       <div class="sidebar-brand" @click="navigateTo('/')">
         <div class="sidebar-brand__mark">
@@ -312,11 +314,7 @@ function navigateTo(path: string) {
               :title="item.label"
               @click.prevent="navigateTo(item.path)"
             >
-              <span v-if="item.icon" class="nav-icon" v-html="item.icon"></span
-              ><span v-if="sidebarCollapsed && !item.icon" class="nav-number">{{
-                item.label.slice(0, 2)
-              }}</span
-              ><span v-show="!sidebarCollapsed" class="nav-text">{{ item.label }}</span>
+              <span class="nav-icon"><BrandIcon :name="item.key" :size="19"/></span><span v-show="!sidebarCollapsed" class="nav-text">{{ item.label }}</span>
             </a>
           </div>
         </section>
@@ -344,14 +342,14 @@ function navigateTo(path: string) {
           @click="navigateTo(item.path)"
         >
           <span class="nav-item__bar" />
-          <span class="nav-icon" v-html="item.icon" />
+          <span class="nav-icon"><BrandIcon :name="item.key" :size="19"/></span>
           <span v-show="!sidebarCollapsed" class="nav-label">{{ item.label }}</span>
           <span v-show="!sidebarCollapsed && activeMenu === item.key" class="nav-item__dot" />
         </button>
       </div>
     </aside>
     <button
-      v-if="!sidebarCollapsed"
+      v-if="!sidebarCollapsed && !immersiveLab"
       type="button"
       class="sidebar-backdrop"
       aria-label="关闭导航菜单"
@@ -364,6 +362,7 @@ function navigateTo(path: string) {
       <header class="topbar">
         <div class="topbar-left">
           <button
+            v-if="!immersiveLab"
             class="btn-sidebar-toggle"
             :title="sidebarCollapsed ? '展开侧边栏' : '折叠侧边栏'"
             @click="toggleSidebar"
@@ -1299,3 +1298,14 @@ function navigateTo(path: string) {
   color: var(--card-foreground);
 }
 </style>
+
+<style scoped>.app-layout.immersive-lab .main-area{margin-left:0;width:100%;min-width:0}.app-layout.immersive-lab .main-content{padding:16px 24px;min-width:0}.app-layout.immersive-lab .topbar{display:none}@media(max-width:650px){.app-layout.immersive-lab .main-content{padding:16px}}</style>
+
+<style scoped>
+.app-layout .sidebar{background:var(--sidebar-bg);border-right:1px solid #2dd4bf24;color:#d3e3ec;box-shadow:8px 0 28px #0623260a}
+.app-layout .sidebar .sidebar-brand__title{color:#fff}.app-layout .sidebar .sidebar-brand__subtitle,.app-layout .sidebar .sidebar-nav__label{color:#9ebbc9}.app-layout .sidebar .nav-item{color:#bed2df;border-radius:11px}.app-layout .sidebar .nav-item:hover{background:#ffffff08;color:#fff}.app-layout .sidebar .nav-item.is-active{background:#2dd4bf24;color:#fff;font-weight:650}.app-layout .sidebar .nav-item.is-active::before{background:#2dd4bf;box-shadow:0 0 10px #2dd4bf80;width:3px}.app-layout .sidebar .sidebar-progress{background:#ffffff0f;border:1px solid #ffffff14;border-radius:14px;color:#c4dce7}.app-layout .sidebar .sidebar-progress small,.app-layout .sidebar .sidebar-progress p{color:#afcbd9}.app-layout .sidebar .sidebar-brand__mark{background:#2dd4bf12;box-shadow:0 0 25px #2dd4bf17;border-radius:13px}.app-layout .sidebar .workspace-tree{border-left-color:#ffffff14}.app-layout .sidebar .sidebar-progress progress{accent-color:#2dd4bf}.app-layout .sidebar .workspace-tree .nav-text{color:inherit}
+</style>
+
+<style scoped>.app-layout .sidebar .sidebar-progress button{background:transparent;color:#dbeaf2}.app-layout .sidebar .sidebar-progress strong{color:#f1fbff}.app-layout .sidebar .nav-label{color:inherit}</style>
+
+<style scoped>.app-layout .sidebar .sidebar-brand__eyebrow{color:#a8c5d3}.app-layout .user-chip__avatar{background:#0f4c5c;color:#fff}</style>

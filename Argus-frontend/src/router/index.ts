@@ -6,9 +6,7 @@ const router = createRouter({
   routes: [
     {
       path: '/preview/practice/lab',
-      component: () => import('../views/college/components/PracticeLabPage.vue'),
-      props: { preview: true },
-      meta: { title: '模拟实验 · 公开预览 - 格物问津', publicPreview: true },
+      redirect: '/preview?module=practice',
     },
     { path: '/college/mock-interview', redirect: '/app/college/mock-interview' },
     {
@@ -44,7 +42,7 @@ const router = createRouter({
         {
           path: 'college/practice/lab',
           component: () => import('../views/college/components/PracticeLabPage.vue'),
-          meta: { title: '模拟实验 · 模拟实验台 - 格物问津' },
+          meta: { title: '模拟实验 · 模拟实验台 - 格物问津', immersiveLab: true },
         },
         { path: 'college/campus', redirect: '/app/college/opps?view=affairs' },
         { path: 'college/project', redirect: '/app/groups?tab=projects' },

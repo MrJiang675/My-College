@@ -28,6 +28,8 @@ function move(event: PointerEvent) {
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  transition: transform .2s, box-shadow .2s, border-color .2s;
   background: var(--card);
   color: var(--card-foreground);
 }
@@ -53,3 +55,5 @@ function move(event: PointerEvent) {
   }
 }
 </style>
+
+<style scoped>@media(hover:hover){.spotlight-enabled:hover{transform:translateY(-2px);border-color:#2dd4bf55;box-shadow:var(--shadow-md)}}@media(prefers-reduced-motion:reduce){.spotlight-card{transition:none!important;transform:none!important}}</style>

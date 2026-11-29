@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import GridPattern from '@/components/ui/GridPattern.vue'
+import AuroraHeroBg from '@/components/ui/AuroraHeroBg.vue'
+import BrandIcon from '@/components/ui/BrandIcon.vue'
+import { User, Lock } from 'lucide-vue-next'
 import SpotlightCard from '@/components/ui/SpotlightCard.vue'
 import DemoGuestButton from '@/components/DemoGuestButton.vue'
 import { ref, reactive, nextTick } from 'vue'
@@ -89,20 +91,20 @@ async function handleExperienceLogin() {
     <div class="login-theme-toggle">
       <ThemeToggle />
     </div>
-    <aside class="login-brand">
-      <GridPattern dots /><b>格物问津</b>
+    <aside class="login-brand"><AuroraHeroBg/><div class="login-compass"><BrandIcon name="college" :size="42"/></div>
+      <b>格物问津</b>
       <h2>让大学里的每一个问题<br />都有下一步。</h2>
       <p>专为大学生打造的 AI 模拟实验与校园效率工作台</p>
       <SpotlightCard :interactive="false"
-        ><strong>模拟实验工作台</strong>
-        <p>7 套经典学科仿真即点即玩，AI 按需生成交互画布。</p></SpotlightCard
+        ><BrandIcon name="practice"/><strong>模拟实验工作台</strong>
+        <p>从一个实验问题出发，由 AI 按需生成交互画布。</p></SpotlightCard
       ><SpotlightCard :interactive="false"
-        ><strong>群通知防坑闭环</strong>
+        ><BrandIcon name="opps"/><strong>群通知防坑闭环</strong>
         <p>贴入通知，核对校园档案，拆清要求与行动日程。</p></SpotlightCard
       ><SpotlightCard :interactive="false"
-        ><strong>校园协作与面试</strong>
+        ><BrandIcon name="career"/><strong>校园协作与面试</strong>
         <p>小组共享资料，整理个人贡献，带着经历练习面试。</p></SpotlightCard
-      ><RouterLink to="/preview?module=practice">先试试免登录模拟实验 →</RouterLink>
+      >
     </aside>
     <section class="auth-zone">
       <RouterLink class="back-home" to="/">← 返回首页</RouterLink>
@@ -135,7 +137,7 @@ async function handleExperienceLogin() {
 
         <form class="login-form" @submit.prevent="handleLogin">
           <div class="input-group">
-            <label>登录标识</label>
+            <label>登录标识</label><User class="field-icon" :size="17"/>
             <input
               v-model="form.loginId"
               type="text"
@@ -145,7 +147,7 @@ async function handleExperienceLogin() {
           </div>
 
           <div class="input-group">
-            <label>密码</label>
+            <label>密码</label><Lock class="field-icon" :size="17"/>
             <input
               ref="passwordInput"
               v-model="form.password"
@@ -516,3 +518,7 @@ async function handleExperienceLogin() {
 </style>
 
 <style scoped>.auth-brand-subtitle{display:block;font-size:10px;font-weight:400;color:var(--muted-foreground);margin-top:4px}</style>
+
+<style scoped>
+.login-page{grid-template-columns:minmax(0,54fr) minmax(0,46fr);background:var(--background)}.login-brand{position:relative;isolation:isolate;background:var(--hero-bg);color:#f3fcff;overflow:hidden}.login-brand>:not(.aurora-bg){position:relative;z-index:1}.login-brand h2,.login-brand>b{color:#fff}.login-brand>p{color:#bcd8e4}.login-brand .spotlight-card{background:#ffffff08;border:1px solid #a5f3fc26;box-shadow:0 6px 22px #0000000d;backdrop-filter:blur(12px);padding:18px 20px}.login-brand article svg{color:#78e3ce;margin-bottom:12px}.login-brand article strong{color:#f2fbff}.login-brand article p{color:#bbd7e4}.login-compass{display:grid;place-items:center;width:68px;height:68px;border-radius:21px;border:1px solid #7dd3fc32;background:#2dd4bf0b;color:#8cead8;box-shadow:0 0 50px #2dd4bf10;margin-bottom:24px}.auth-zone{background:var(--background);min-width:0}.login-card{background:var(--card);box-shadow:0 24px 70px -20px #103b4a22;border:1px solid var(--border);border-radius:24px;padding:38px}.input-group{position:relative}.field-icon{position:absolute;left:14px;top:43px;color:var(--muted-foreground);pointer-events:none}.login-form .input-group input{padding-left:42px}.login-brand>.aurora-bg{position:absolute;z-index:0}.login-card .subtitle{color:var(--muted-foreground)}@media(max-width:900px){.login-page{display:block}.login-brand{display:none}.auth-zone{min-height:100dvh}.login-card{padding:28px;max-width:460px;width:100%}}@media(max-width:450px){.login-card{padding:24px}}
+</style>

@@ -67,7 +67,7 @@ onUnmounted(() => window.removeEventListener('message', message))
 .sim-frame {
   display: block;
   width: 100%;
-  height: max(620px, calc(100dvh - 210px));
+  height: max(680px, calc(100dvh - 128px));
   border: 1px solid var(--border-default);
   border-radius: 12px;
   background: var(--surface-white);

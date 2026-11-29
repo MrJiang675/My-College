@@ -38,14 +38,14 @@ with sync_playwright() as p:
  page.route(BASE+'/api/**',mock);page.goto(BASE+'/app/college/practice?modelId=rc')
  page.get_by_placeholder('例如：展示可拖动探头和电流滑块的磁场动态分布，实时显示磁感应强度并支持记录数据点…',exact=True).fill('霍尔效应测螺线管磁场')
  page.get_by_role('button',name='生成模拟实验 →',exact=True).click();page.wait_for_url('**/app/college/practice/lab');page.get_by_role('alert').wait_for();assert 'HTTP 402' in page.get_by_role('alert').inner_text()
- for name in ['重试生成','返回修改描述','改用 7 套内置实验 / 公式画图器']:page.get_by_role('button',name=name,exact=True).wait_for()
- page.get_by_role('button',name='重试生成',exact=True).click();page.get_by_text('fixture-selected-model',exact=True).wait_for();page.locator('iframe').wait_for();assert len(calls)==2
+ for name in ['重试生成','← 退出实验']:page.get_by_role('button',name=name,exact=True).wait_for()
+ page.get_by_role('button',name='重试生成',exact=True).click();page.locator('iframe').wait_for();page.get_by_text('实验原理摘要与继续微调',exact=True).click();page.get_by_text('fixture-selected-model',exact=False).wait_for();assert len(calls)==2
  assert page.locator('iframe').get_attribute('sandbox')=='allow-scripts'
  session_token[0]='local-demo-token'
  page.goto(BASE+'/app/college/practice')
  page.get_by_placeholder('例如：展示可拖动探头和电流滑块的磁场动态分布，实时显示磁感应强度并支持记录数据点…',exact=True).fill('离线身份不得调用AI')
  page.get_by_role('button',name='生成模拟实验 →',exact=True).click()
- page.get_by_text('AI 自定义生成需要真实登录态',exact=False).wait_for()
+ page.get_by_text('请先登录或使用评委快速登录',exact=False).wait_for()
  assert '/practice/lab' not in page.url and len(calls)==2
  print('PASS HTTP status, invalid SSE, split UTF8, early close, timeout, visible validation, clean query, diagnostic retry and rendered sandbox')
  b.close()

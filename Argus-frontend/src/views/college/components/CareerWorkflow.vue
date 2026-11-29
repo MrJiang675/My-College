@@ -490,3 +490,5 @@ h3 {
   }
 }
 </style>
+
+<style scoped>.career-flow .panel{box-shadow:var(--shadow-sm);border-color:var(--border)}.career-flow .steps{border-radius:13px}.career-flow article{border-left:3px solid #459d9d2e;padding:18px;background:var(--card);border-radius:14px}.career-flow .prepare-grid h3{color:var(--text-primary)}</style>
