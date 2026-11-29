@@ -4,6 +4,7 @@ import http, { extractApiError } from '@/api/http'
 import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
 const router = useRouter()
+import PageHeroBanner from '@/components/ui/PageHeroBanner.vue'
 import MarkdownContent from '@/components/MarkdownContent.vue'
 import MaterialFileUploader from '@/components/MaterialFileUploader.vue'
 type Question = {
@@ -183,11 +184,8 @@ function exportReport() {
 <template>
   <main class="interview">
     <RouterLink to="/app/college/career">← 返回升学就业</RouterLink>
-    <header>
-      <small>格物问津 · 面试练习室</small>
-      <h1>从你的经历出发，练习真实追问</h1>
-      <p>导入简历 → 五题作答 → 逐题复盘。评分用于练习，不是录取预测。</p>
-    </header>
+    <PageHeroBanner title="从你的经历出发，练习真实追问" subtitle="导入简历 → 五题作答 → 逐题复盘。评分用于练习，不是录取预测。" icon="career" eyebrow="格物问津 · 面试练习室"/>
+
     <nav aria-label="模拟面试步骤">
       <span :class="{ active: step === 1 }">01 导入与目标</span
       ><span :class="{ active: step === 2 }">02 五题作答</span
@@ -551,3 +549,5 @@ ul {
   }
 }
 </style>
+
+<style scoped>.interview-card,.interview-context{box-shadow:var(--shadow-sm);border-color:var(--border);border-radius:20px}.interview nav{padding:7px;background:var(--muted);border:1px solid var(--border);border-radius:13px}.interview nav span{border-radius:9px}.interview-card textarea{border-color:var(--border)}.interview-card h2{letter-spacing:-.4px}</style>

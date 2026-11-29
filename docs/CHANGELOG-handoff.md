@@ -117,3 +117,9 @@
 - 涉及文件：实验需求/实验台/沙盒组件、DefaultLayout与路由，入口与说明文案；PublicNoticeFetcher、OpportunitiesPanel、CollegeView、NoticeActionDashboard，以及对应测试和截图。
 - 改动内容摘要：六张提示词、固定fast、meta沉浸布局、笔记/助教抽屉与退出取消；Page.links同站公告列表、点引用抓详情、自动填入聚焦、失败手动提交引导。
 - 对接注意事项：无新增SQL或环境变量；前后端同步更新。后端110项测试通过，前端检查与夹具交互通过；真实高校抓取在本机被保留地址DNS拦截，正常公网环境仍需复测。旧部署交付包未覆盖，详见immersive-lab-notice-handoff-2026-11-29.md。
+
+## [2026-11-29] 深青视觉体系与组件升级
+- 改动动机：统一首页、认证与学生工作台视觉层次，保留高密度表单可读性。
+- 涉及文件：前端 main.css、college.css、HomeView、LoginView、LoginModal、DefaultLayout、模块页头及相关业务视图、components/ui、package.json 与锁文件、视觉检查脚本。
+- 改动内容摘要：Lucide 图标、主题令牌、极光背景、聚光卡片、微倾预览、标题流光、统一模块页头和双栏登录弹窗。
+- 对接注意事项：新增 clsx、tailwind-merge 与已有 Lucide 依赖。未引入 React。无新增后端环境变量或数据库迁移。最新内存构建和模拟接口页面检查通过，磁盘 dist 需重新构建。详见 visual-upgrade-progress-2026-11-29.md。

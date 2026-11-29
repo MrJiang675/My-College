@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ScanText, FileText } from 'lucide-vue-next'
 import { computed } from 'vue'
 const props = defineProps<{ source: string; name: string; group?: number }>()
 const outline = computed(() =>
@@ -16,10 +17,10 @@ const assumptions = computed(() =>
 </script>
 <template>
   <section class="panel context-card">
-    <h2><span aria-hidden="true">◈</span> 学习上下文检查器</h2>
+    <h2><ScanText :size="18" aria-hidden="true" /> 学习上下文检查器</h2>
     <p class="source-badge">{{ name || '尚未载入材料' }}{{ group ? ' · 课程库 ' + group : '' }}</p>
     <div v-if="!source && !group" class="context-empty">
-      <span aria-hidden="true">▤</span>
+      <FileText :size="24" aria-hidden="true" />
       <p>载入讲义或点击上方示例后，将自动提炼大纲与易错前提</p>
     </div>
     <h3 v-if="source || group">材料大纲</h3>

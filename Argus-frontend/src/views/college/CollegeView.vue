@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { learningSamples } from '@/constants/learningSamples'
-import NumberTicker from '@/components/ui/NumberTicker.vue'
+import BrandIcon from '@/components/ui/BrandIcon.vue'
+import ShimmerButton from '@/components/ui/ShimmerButton.vue'
 import SpotlightCard from '@/components/ui/SpotlightCard.vue'
 function closeProfile() { profile.value=false;try{sessionStorage.setItem(`gewu.profile.seen:${auth.currentUser?.userId||'preview'}`,'1')}catch{} }
 function saveProfile() {
@@ -182,7 +183,7 @@ watch([loaded,()=>auth.currentUser?.userId],()=>{if(loaded.value&&auth.currentUs
     </div>
 
     <template v-else>
-      <ModuleGuideHeader :guide-key="guideKey" eyebrow="格物问津 · 大学生一站式工作台" hide-guide>
+      <ModuleGuideHeader :guide-key="guideKey" :metrics="home ? [{label:'档案完善度',value:[state.school,state.dept,state.major,state.grade].filter(Boolean).length*25,suffix:'%'},{label:'材料页',value:Object.values(state.pages).filter(p=>p.sourceName).length},{label:'个人经历',value:state.entries.length}] : undefined" eyebrow="格物问津 · 大学生一站式工作台" hide-guide>
         <template #actions>
           <span class="sync-status learning-sync" aria-live="polite"><span class="sync-status__dot"/>{{status||'已同步'}}</span>
           <button type="button" class="btn-secondary profile-status" @click="profile = !profile">{{state.school && state.major ? [state.school,state.major,state.grade].filter(Boolean).join(' · ') : '填写校园档案'}} ✎</button>
@@ -223,22 +224,6 @@ watch([loaded,()=>auth.currentUser?.userId],()=>{if(loaded.value&&auth.currentUs
           </div>
         </section>
 
-        <div class="overview-metrics">
-          <div>
-            <small>校园档案完整度</small
-            ><NumberTicker
-              :value="
-                [state.school, state.dept, state.major, state.grade].filter(Boolean).length * 25
-              "
-              suffix="%"
-            />
-          </div>
-          <div>
-            <small>已载入材料页</small
-            ><NumberTicker :value="Object.values(state.pages).filter((p) => p.sourceName).length" />
-          </div>
-          <div><small>个人项目经历</small><NumberTicker :value="state.entries.length" /></div>
-        </div>
         <div class="home-grid">
           <section class="task-section" aria-label="工作台功能">
             <div class="section-heading">
@@ -250,16 +235,16 @@ watch([loaded,()=>auth.currentUser?.userId],()=>{if(loaded.value&&auth.currentUs
             <div class="task-grid">
               <SpotlightCard
                 v-for="(name, key) in Object.fromEntries(
-                  Object.entries(names).filter(([key]) => key !== 'project'),
+                  ['learn','practice','opps','experience','career'].map(key => [key, names[key]]),
                 )"
                 :key="key"
                 :interactive="false"
               >
                 <RouterLink :to="'/app/college/' + key" class="task-card">
                   <span class="task-card__index">{{
-                    String(Object.keys(names).indexOf(key) + 1).padStart(2, '0')
+                    String(['learn','practice','opps','experience','career'].indexOf(String(key)) + 1).padStart(2, '0')
                   }}</span>
-                  <strong>{{ name }}</strong>
+                  <span class="module-tile-icon"><BrandIcon :name="String(key)"/></span><strong>{{ name }}</strong>
                   <small>{{ moduleGuides[key as ModuleGuideKey].subtitle }}</small>
                   <b aria-hidden="true">↗</b>
                 </RouterLink></SpotlightCard
@@ -538,7 +523,7 @@ watch([loaded,()=>auth.currentUser?.userId],()=>{if(loaded.value&&auth.currentUs
                   </div>
                   <div class="composer-actions">
                     <small>{{ page.draft.length }} / 3500</small>
-                    <button class="btn-primary" type="submit" :disabled="busy">
+                    <ShimmerButton class="btn-primary" type="submit" :disabled="busy">
                       {{
                         busy
                           ? '正在处理…'
@@ -546,7 +531,7 @@ watch([loaded,()=>auth.currentUser?.userId],()=>{if(loaded.value&&auth.currentUs
                             ? '开始辅导 →'
                             : inputConfig.submitLabel
                       }}
-                    </button>
+                    </ShimmerButton>
                   </div>
                 </div>
               </form>

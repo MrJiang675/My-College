@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { UploadCloud } from 'lucide-vue-next'
 import { onUnmounted, ref } from 'vue'
 import http, { extractApiError } from '@/api/http'
 const props = defineProps<{ disabled?: boolean; compact?: boolean }>()
@@ -101,7 +102,7 @@ defineExpose({ open: () => input.value?.click(), paste })
       <span aria-hidden="true">↥</span>
       <div>
         <strong>点击选择文件或拖拽到这里</strong
-        ><small><kbd class="ui-kbd">Ctrl+V</kbd> 粘贴截图 · PDF / DOCX / TXT / MD / 图片</small>
+        ><small><UploadCloud :size="18" aria-hidden="true" /><kbd class="ui-kbd">Ctrl+V</kbd> 粘贴截图 · PDF / DOCX / TXT / MD / 图片</small>
       </div>
     </div>
     <button type="button" :disabled="busy || props.disabled" @click="input?.click()">
@@ -116,7 +117,7 @@ defineExpose({ open: () => input.value?.click(), paste })
     />
     <small v-if="!compact"
       >支持图片 / PDF / DOCX / TXT / MD；点击此区域后可
-      <kbd class="ui-kbd">Ctrl+V</kbd> 粘贴截图</small
+      <UploadCloud :size="18" aria-hidden="true" /><kbd class="ui-kbd">Ctrl+V</kbd> 粘贴截图</small
     >
     <div v-if="compact" class="upload-scenes">
       <small>PPT转PDF</small><small>课堂笔记</small><small>错题截图</small>

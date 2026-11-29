@@ -18,8 +18,8 @@ withDefaults(
   border: 1px solid var(--primary);
   border-radius: var(--radius-lg);
   padding: 12px 20px;
-  background: var(--primary);
-  color: var(--primary-foreground);
+  background: linear-gradient(#00000020, #00000020), linear-gradient(135deg, #0f4c5c, #0d9488) !important;
+  color: #fff !important;
   font-weight: 650;
   cursor: pointer;
   transition:

@@ -600,3 +600,51 @@ body {
   color: var(--primary-foreground);
   border-color: var(--primary);
 }
+
+/* Flagship visual contract: dark navigation / lucid workspace, both themes. */
+:root{--hero-bg:linear-gradient(135deg,#061c24 0%,#0c3542 52%,#114b59 100%);--sidebar-bg:linear-gradient(180deg,#081f28 0%,#0d2b36 100%);--glow-teal:#2dd4bf;--glow-sky:#38bdf8;--glow-indigo:#818cf8;--background:#f4f7f9;--page-background:#f4f7f9;--bg-page:#f4f7f9;--card:#fff;--surface-white:#fff;--border:rgba(15,61,76,.10);--border-default:rgba(15,61,76,.12);--text-muted:#5b7082;--muted-foreground:#52667a;--shadow-sm:0 4px 20px -2px #0f3d4c0f,0 1px 3px #0f3d4c0a;--shadow-md:0 12px 32px -8px #0f3d4c18;--spotlight:#2dd4bf14;--focus-ring:0 0 0 3px #0d948824}
+:root[data-theme='dark']{--background:#070d14;--page-background:#070d14;--bg-page:#070d14;--card:#0f1a26;--card-foreground:#e6eff8;--surface-white:#0f1a26;--surface-subtle:#142231;--muted:#142231;--border:rgba(148,163,184,.14);--border-default:rgba(148,163,184,.14);--text-primary:#e6eff8;--foreground:#e6eff8;--text-secondary:#b3c7d8;--text-muted:#a3b8cc;--muted-foreground:#a3b8cc;--spotlight:#2dd4bf0f;--shadow-sm:0 4px 20px #0002;--shadow-md:0 12px 32px #0003}
+*{scrollbar-width:thin;scrollbar-color:#7899a666 transparent}::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:#7899a666;border-radius:9px}
+input,textarea,select,button{border-radius:10px}textarea{resize:none}input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--brand-primary);outline-offset:3px}
+.main-content>:first-child{animation:page-arrive 180ms ease-out}@keyframes page-arrive{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.main-content>:first-child{animation:none}*{scroll-behavior:auto!important}}
+
+.page-hero-actions .btn-secondary,.page-hero-actions .module-guide-trigger{background:#ffffff12!important;color:#eefcff!important;border-color:#ffffff26!important}.page-hero-actions .learning-sync{color:#bddbe5!important}.page-hero-actions .btn-secondary:hover{background:#ffffff20!important}
+
+/* Perceptual semantic accents, inspired by shadcn-vue's paired tokens. */
+:root {
+  --primary: oklch(0.43 0.065 205);
+  --primary-foreground: oklch(0.99 0.005 180);
+  --ring: oklch(0.52 0.09 190);
+  --sidebar: var(--sidebar-bg);
+  --sidebar-foreground: #e2e8f0;
+  --sidebar-accent: rgba(45, 212, 191, 0.14);
+  --sidebar-accent-foreground: #fff;
+  --sidebar-border: rgba(45, 212, 191, 0.14);
+}
+:root[data-theme='dark'] {
+  --primary: oklch(0.81 0.13 180);
+  --primary-foreground: oklch(0.2 0.035 205);
+  --ring: oklch(0.75 0.12 180);
+}
+textarea { resize: none; }
+
+/* Dense workspace surfaces use the shared semantic palette. */
+.el-table {
+  --el-table-header-bg-color: var(--muted);
+  --el-table-tr-bg-color: var(--card);
+  --el-table-row-hover-bg-color: var(--accent);
+  --el-table-border-color: var(--border);
+  --el-table-text-color: var(--foreground);
+  --el-table-header-text-color: var(--muted-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.el-table th.el-table__cell { font-weight: 600; }
+.el-input__wrapper, .el-select__wrapper {
+  box-shadow: 0 0 0 1px var(--input) inset;
+}
+.el-input__wrapper.is-focus, .el-select__wrapper.is-focused {
+  box-shadow: 0 0 0 2px var(--ring) inset;
+}
+.el-dialog, .el-drawer { color: var(--foreground); background: var(--card); }

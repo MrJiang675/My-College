@@ -246,6 +246,7 @@ onUnmounted(() => {
       <BorderBeam :active="busy" /><span class="spinner" />
       <h2>{{ status }}</h2>
       <p>已生成 {{ received.toLocaleString() }} 个字符</p>
+      <div class="generation-track" role="progressbar" aria-label="正在生成交互实验" :aria-valuetext="status"><span /></div>
       <small>理解原理 → 构建方程与画布 → 渲染交互</small
       ><button @click="back">取消并退出实验</button>
     </section>
@@ -299,6 +300,7 @@ onUnmounted(() => {
   </main>
 </template>
 <style scoped>
+.generation-track{height:4px;width:min(320px,80%);margin:20px auto;border-radius:8px;background:var(--muted);overflow:hidden}.generation-track span{display:block;width:40%;height:100%;background:var(--primary);animation:generation-progress 2s ease-in-out infinite alternate}@keyframes generation-progress{to{transform:translateX(150%)}}@media(prefers-reduced-motion:reduce){.generation-track span{animation:none}}
 .practice-lab {
   width: 100%;
   min-width: 0;

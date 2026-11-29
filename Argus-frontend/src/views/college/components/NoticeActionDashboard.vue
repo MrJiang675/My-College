@@ -990,3 +990,5 @@ blockquote{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px;line-height:1.
 .opportunity-kv{display:grid;grid-template-columns:auto minmax(0,1fr);margin:0;gap:0 14px}.opportunity-kv dt,.opportunity-kv dd{margin:0;padding:12px 0;border-bottom:1px solid var(--border);line-height:1.7;overflow-wrap:anywhere}.opportunity-kv dt{font-size:12px;color:var(--muted-foreground);font-weight:600}
 .verification{background:var(--status-warning-bg);color:var(--status-warning);padding:14px;border-radius:10px;margin-top:16px}.verification li,.advice-points li{line-height:1.7;margin:10px 0;overflow-wrap:anywhere}.advice-lead{padding:12px;background:var(--muted);border-radius:8px}.advice-points{padding-left:20px}
 </style>
+
+<style scoped>.conclusions article{box-shadow:var(--shadow-sm);border-radius:18px}.conclusions .verdict{box-shadow:0 2px 6px #0623260a;font-size:15px}.verification{border:1px solid #b5853230}.quote-block{border-left-color:#649fa6}.opportunity-kv dt{font-weight:650}.notice-workflow .panel{box-shadow:var(--shadow-sm)}</style>

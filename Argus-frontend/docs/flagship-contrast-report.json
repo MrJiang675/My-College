@@ -1,0 +1,110 @@
+[
+  {
+    "theme": "light",
+    "path": "/",
+    "checked": 123,
+    "failures": []
+  },
+  {
+    "theme": "light",
+    "path": "/login",
+    "checked": 24,
+    "failures": []
+  },
+  {
+    "theme": "light",
+    "path": "/app/college",
+    "checked": 79,
+    "failures": []
+  },
+  {
+    "theme": "light",
+    "path": "/app/college/learn",
+    "checked": 77,
+    "failures": []
+  },
+  {
+    "theme": "light",
+    "path": "/app/college/practice",
+    "checked": 62,
+    "failures": []
+  },
+  {
+    "theme": "light",
+    "path": "/app/college/opps",
+    "checked": 62,
+    "failures": []
+  },
+  {
+    "theme": "light",
+    "path": "/app/groups",
+    "checked": 90,
+    "failures": []
+  },
+  {
+    "theme": "light",
+    "path": "/app/college/career",
+    "checked": 57,
+    "failures": []
+  },
+  {
+    "theme": "light",
+    "path": "/app/college/mock-interview",
+    "checked": 47,
+    "failures": []
+  },
+  {
+    "theme": "dark",
+    "path": "/",
+    "checked": 123,
+    "failures": []
+  },
+  {
+    "theme": "dark",
+    "path": "/login",
+    "checked": 24,
+    "failures": []
+  },
+  {
+    "theme": "dark",
+    "path": "/app/college",
+    "checked": 79,
+    "failures": []
+  },
+  {
+    "theme": "dark",
+    "path": "/app/college/learn",
+    "checked": 77,
+    "failures": []
+  },
+  {
+    "theme": "dark",
+    "path": "/app/college/practice",
+    "checked": 62,
+    "failures": []
+  },
+  {
+    "theme": "dark",
+    "path": "/app/college/opps",
+    "checked": 62,
+    "failures": []
+  },
+  {
+    "theme": "dark",
+    "path": "/app/groups",
+    "checked": 90,
+    "failures": []
+  },
+  {
+    "theme": "dark",
+    "path": "/app/college/career",
+    "checked": 57,
+    "failures": []
+  },
+  {
+    "theme": "dark",
+    "path": "/app/college/mock-interview",
+    "checked": 47,
+    "failures": []
+  }
+]

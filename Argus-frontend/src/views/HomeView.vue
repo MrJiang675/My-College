@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { ref, onMounted, nextTick, onUnmounted } from 'vue'
-import GridPattern from '@/components/ui/GridPattern.vue'
+import AuroraHeroBg from '@/components/ui/AuroraHeroBg.vue'
+import WorkspacePreview from '@/components/ui/WorkspacePreview.vue'
+import BrandIcon from '@/components/ui/BrandIcon.vue'
 import SpotlightCard from '@/components/ui/SpotlightCard.vue'
 import BorderBeam from '@/components/ui/BorderBeam.vue'
 import ShimmerButton from '@/components/ui/ShimmerButton.vue'
 import BlurRevealText from '@/components/ui/BlurRevealText.vue'
+import ShinyText from '@/components/ui/ShinyText.vue'
 import NumberTicker from '@/components/ui/NumberTicker.vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
@@ -164,29 +167,25 @@ const cases = [
 
     <!-- ════════ Hero ════════ -->
     <section class="hero">
-      <div class="hero-bg">
-        <GridPattern />
-        <div class="hero-glow hero-glow-1"></div>
-        <div class="hero-glow hero-glow-2"></div>
-      </div>
-      <div class="hero-content container">
+      <AuroraHeroBg/>
+      <div class="hero-content container"><div class="hero-copy">
         <div class="hero-badge">
           <span class="badge-pulse"></span>
           大学生一站式工作台 · 五维智能中枢
         </div>
         <h1 class="hero-title">
           <BlurRevealText text="格物问津" /><small
-            ><BlurRevealText text="从模拟实验 到校园机遇 与生涯探索"
-          /></small>
+            ><ShinyText><BlurRevealText text="从模拟实验 到校园机遇 与生涯探索"
+          /></ShinyText></small>
         </h1>
         <p class="hero-desc">
           让好奇成为实验，让信息成为机会，让每一步大学生活都有据可循。<br />从课堂里的一个问题，到下一段属于你的经历。
         </p>
         <div class="hero-actions">
-          <ShimmerButton @click="router.push('/app/college/practice')"
-            >开启 AI 模拟实验 →</ShimmerButton
+          <ShimmerButton @click="navigateToApp"
+            >进入格物问津 →</ShimmerButton
           ><button class="btn-outline" @click="openAuthModal(true)">
-            进入格物问津 / 评委快速体验
+            评委快速体验
           </button>
         </div>
 
@@ -208,7 +207,7 @@ const cases = [
           </div>
         </div>
         <p class="metric-label">提示词与成长入口数量；AI 仿真供原理观察，不替代真实测量。</p>
-      </div>
+      </div><WorkspacePreview/></div>
     </section>
 
     <!-- ════════ Features ════════ -->
@@ -228,10 +227,10 @@ const cases = [
             :class="{ 'bento-large': f.large }"
           >
             <BorderBeam v-if="f.key === 'practice'" />
-            <span class="ui-badge">{{ f.large ? '核心优势' : '日常陪伴' }} · {{ f.code }}</span>
+            <div class="feature-symbol"><BrandIcon :name="f.key" :size="26"/></div><span class="feature-code">{{ f.code }}</span>
             <h3>{{ f.title }}</h3>
             <p>{{ f.desc }}</p>
-            <small>{{ f.detail }}</small
+            <div class="feature-visual" aria-hidden="true"><span/><span/><span/><i/></div><small>{{ f.detail }}</small
             ><RouterLink :to="'/preview?module=' + f.key"
               >探索{{ f.title }} <span aria-hidden="true">↗</span></RouterLink
             >
@@ -246,7 +245,7 @@ const cases = [
         <div class="section-header scroll-reveal">
           <span class="section-tag">工作流程</span>
           <h2 class="section-title">把大学里的信息差，变成行动清单</h2>
-          <p class="section-desc">三步理清大学信息差，从读懂通知到立刻行动</p>
+          <p class="section-desc">从读懂通知、核对资格，到准备材料与面试</p>
         </div>
 
         <div class="steps-list">
@@ -298,7 +297,7 @@ const cases = [
           <div class="cta-bg-orb cta-orb-1"></div>
           <div class="cta-bg-orb cta-orb-2"></div>
           <h2>准备好开启你的<br />智能大学工作台了吗？</h2>
-          <p>免注册直接体验模拟实验与通知防坑闭环，让每次学习与决策都有据可查。</p>
+          <p>通过评委体验入口，探索模拟实验、通知核验与个人成长工作流。</p>
           <div class="cta-buttons">
             <button class="btn-cta-primary" @click="openAuthModal(true)">体验用户</button>
             <button class="btn-cta-outline" @click="navigateToApp()">进入格物问津</button>
@@ -334,7 +333,7 @@ const cases = [
               </svg>
               <span>格物问津<small class="brand-subtitle">大学生一站式工作台</small></span>
             </div>
-            <p>融合 RAG 与 AI Agent 技术的大学生 AI 学习工作台</p>
+            <p>陪你理解知识、探索实践、看清下一步的大学生成长工作台</p>
           </div>
           <div class="footer-col">
             <h4>产品</h4>
@@ -1229,3 +1228,11 @@ const caseIcons: Record<string, string> = {
   color: var(--primary-foreground);
 }
 </style>
+
+<style scoped>
+.hero{background:var(--hero-bg);min-height:740px;padding:120px 0 80px}.hero-content{max-width:1280px;display:grid;grid-template-columns:minmax(0,54fr) minmax(0,46fr);gap:28px;text-align:left;align-items:center}.hero-copy{min-width:0}.hero-title{font-size:clamp(54px,5vw,76px);color:#fff;letter-spacing:-3px}.hero-title small{color:#bcf3e9;background:linear-gradient(100deg,#fff,#7bdccc);background-clip:text;-webkit-text-fill-color:transparent;font-size:clamp(19px,2vw,27px);line-height:1.65;letter-spacing:-.5px}.hero-desc{color:#c1d8e3;font-size:15px;line-height:1.9}.hero-badge{background:#ffffff0c;border-color:#9aede332;color:#c8f2ee;font-size:11px}.hero-actions{justify-content:flex-start}.hero-actions .btn-outline{background:#ffffff0a;border-color:#afd7e238;color:#e7f7fc}.hero-metrics{justify-content:flex-start}.hero .metric-value{color:#f3fcff}.hero .metric-label{color:#b4cfda;font-size:10px}.hero .metric-divider{background:#b9dfe524}.feature-symbol{width:54px;height:54px;border:1px solid #2dd4bf30;background:linear-gradient(135deg,var(--accent),var(--card));border-radius:16px;display:grid;place-items:center;color:var(--primary);margin-bottom:20px}.feature-code{position:absolute;right:26px;top:28px;color:var(--muted-foreground);font-size:10px;letter-spacing:2px}.feature-visual{display:flex;gap:6px;align-items:flex-end;height:60px;margin:18px 0;position:relative;border-bottom:1px solid var(--border)}.feature-visual span{width:18%;background:linear-gradient(0deg,#2dd4bf0a,#2dd4bf38);height:55%;border-radius:5px 5px 0 0}.feature-visual span:nth-child(2){height:90%}.feature-visual span:nth-child(3){height:70%}.feature-visual i{width:35%;height:2px;background:#439da5;transform:rotate(-18deg);margin-bottom:20px}.feature-card:nth-child(3n) .feature-symbol{color:#94762c;background:linear-gradient(130deg,#cbb46415,var(--card))}.cta-card{background:var(--hero-bg);border-color:#2dd4bf30}.cta-card h2{color:#fff}.cta-card p{color:#c1dce6}@media(max-width:900px){.hero-content{grid-template-columns:minmax(0,1fr);gap:20px;max-width:700px}.hero{padding:110px 0 50px}.hero-title{font-size:56px}.hero-copy{max-width:620px}}@media(max-width:450px){.hero-title{font-size:49px;letter-spacing:-2px}.hero-title small{font-size:19px}.hero-actions{align-items:stretch;flex-direction:column}.hero-desc{font-size:13px}.hero-content{gap:8px}.hero .metric-value{font-size:24px}}
+</style>
+
+<style scoped>.scroll-reveal{opacity:1!important;transform:none!important}.footer{background:#081f28}.footer p,.footer a,.footer h4,.footer .brand-subtitle{color:#bfd3df}.features{background:var(--background)}.hero-copy .hero-desc{margin-left:0;margin-right:0}.hero-copy .hero-metrics{margin-left:0;margin-right:0}</style>
+
+<style scoped>.cta-card .btn-cta-outline{color:#ecf7fb;background:#ffffff0a;border-color:#b0dae035}.footer .brand-text>span:first-child{color:#f0fbff}</style>

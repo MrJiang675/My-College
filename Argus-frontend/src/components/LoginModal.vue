@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import AuroraBackground from '@/components/ui/AuroraBackground.vue'
+import GridPattern from '@/components/ui/GridPattern.vue'
+import BrandIcon from '@/components/ui/BrandIcon.vue'
+import ShimmerButton from '@/components/ui/ShimmerButton.vue'
 import DemoGuestButton from '@/components/DemoGuestButton.vue'
 import { ref, reactive, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
@@ -124,7 +128,7 @@ async function handleExperienceLogin() {
       :show-close="true"
       :close-on-click-modal="false"
       :close-on-press-escape="false"
-      width="min(420px, calc(100vw - 32px))"
+      width="min(880px, calc(100vw - 32px))"
       top="15vh"
       @update:model-value="(val: boolean) => emit('update:visible', val)"
     >
@@ -135,6 +139,17 @@ async function handleExperienceLogin() {
         </div>
       </template>
 
+      <div class="auth-columns">
+        <aside class="auth-story">
+          <AuroraBackground /><GridPattern />
+          <div class="auth-story-content">
+            <BrandIcon name="college" :size="42" />
+            <h2>格物问津</h2>
+            <p>带着问题来，带着下一步离开。</p>
+            <ul><li>上传讲义，理解课堂知识</li><li>描述实验，观察原理变化</li><li>整理经历，准备下一次机会</li></ul>
+          </div>
+        </aside>
+        <div class="auth-controls">
       <DemoGuestButton />
       <form class="modal-form" @submit.prevent="handleLogin">
         <div class="input-group">
@@ -157,10 +172,10 @@ async function handleExperienceLogin() {
           />
         </div>
         <p v-if="errorMsg" class="form-error">{{ errorMsg }}</p>
-        <button type="submit" class="btn-submit" :disabled="loading">
+        <ShimmerButton type="submit" class="btn-submit" :loading="loading">
           <span v-if="!loading">登录</span>
           <span v-else>登录中...</span>
-        </button>
+        </ShimmerButton>
       </form>
 
       <button type="button" class="btn-experience" :disabled="loading" @click="openExperienceForm">
@@ -184,16 +199,28 @@ async function handleExperienceLogin() {
         </div>
         <p class="experience-hint">无需注册和密码，输入用户名即可直接进入。</p>
         <p v-if="experienceError" class="form-error">{{ experienceError }}</p>
-        <button type="submit" class="btn-submit" :disabled="loading">
+        <ShimmerButton type="submit" class="btn-submit" :loading="loading">
           <span v-if="!loading">进入体验</span>
           <span v-else>登录中...</span>
-        </button>
+        </ShimmerButton>
       </form>
+        </div>
+      </div>
     </el-dialog></Teleport
   >
 </template>
 
 <style scoped>
+.auth-columns{display:grid;grid-template-columns:54fr 46fr;gap:24px;align-items:stretch}
+.auth-story{position:relative;isolation:isolate;overflow:hidden;border-radius:16px;min-height:390px;color:#ecfeff}
+.auth-story-content{position:relative;z-index:1;padding:40px 28px}
+.auth-story h2{font-size:32px;margin:24px 0 12px;color:#fff}
+.auth-story p{line-height:1.8;color:#c3dce5}
+.auth-story ul{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:12px}
+.auth-story li{padding:14px;border:1px solid #ffffff24;border-radius:10px;background:#ffffff08;color:#e1f4f5}
+.auth-controls{min-width:0;padding:12px 4px}
+.auth-controls .btn-submit{width:100%}
+@media(max-width:650px){.auth-columns{grid-template-columns:1fr}.auth-story{display:none}.auth-controls{padding:4px}}
 /* Header */
 .modal-header {
   text-align: center;

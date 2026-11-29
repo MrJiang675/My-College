@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import PageHeroBanner from '@/components/ui/PageHeroBanner.vue'
+import SpotlightCard from '@/components/ui/SpotlightCard.vue'
+import BrandIcon from '@/components/ui/BrandIcon.vue'
+import ShimmerButton from '@/components/ui/ShimmerButton.vue'
 import { ref, nextTick, onMounted, onUnmounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'vue-router'
@@ -177,11 +181,8 @@ const examples = [
 </script>
 <template>
   <main class="practice-setup" @paste="paste">
-    <header>
-      <small>02 模拟实验</small>
-      <h1>你想做什么模拟实验？</h1>
-      <p>先告诉我实验主题和想观察的模拟效果，或上传实验材料与截图，提交后进入专属模拟实验画面。</p>
-    </header>
+    <PageHeroBanner title="你想做什么模拟实验？" subtitle="描述现象，上传材料，让 AI 按需生成可交互的仿真画布。" icon="practice" eyebrow="02 模拟实验"/>
+
     <div class="setup-grid">
       <form class="setup-card" @submit.prevent="submit">
         <section>
@@ -239,20 +240,20 @@ const examples = [
         <p ref="errorPanel" v-if="error" role="alert" class="error">{{ error }}</p>
         <RouterLink v-if="needsLogin" to="/login">前往登录开启 AI 生成 →</RouterLink>
         <footer>
-          <button type="submit" class="primary" :disabled="busy">
+          <ShimmerButton type="submit" class="primary" :disabled="busy">
             {{ busy ? '正在处理，请稍候…' : '生成模拟实验 →' }}
-          </button>
+          </ShimmerButton>
         </footer>
       </form>
       <aside class="prompt-gallery" aria-label="精选实验提示词">
         <h2>精选实验提示词 · 点击一键填入</h2>
         <p>选一个灵感，修改需求后再生成。示范卡片仅填入提示词，不是预制实验。</p>
-        <button v-for="e in examples" :key="e.title" type="button" @click="fillExample(e)">
-          <small>{{ e.discipline }}</small
+        <SpotlightCard as="button" v-for="e in examples" :key="e.title" type="button" @click="fillExample(e)">
+          <i class="prompt-symbol"><BrandIcon :name="e.discipline === '概率统计' ? 'college' : 'practice'" :size="20"/></i><small>{{ e.discipline }}</small
           ><strong>{{ e.title }}</strong
           ><span>{{ e.goal }}</span
           ><b>填入需求 ↗</b>
-        </button>
+        </SpotlightCard>
       </aside>
     </div>
   </main>
@@ -482,3 +483,5 @@ summary {
 .prompt-gallery button:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 @media (max-width: 600px) { .prompt-gallery { grid-template-columns: minmax(0, 1fr); } }
 </style>
+
+<style scoped>.practice-setup{margin-top:0}.prompt-symbol{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:var(--accent);color:var(--primary)}.prompt-gallery .spotlight-card:nth-of-type(3n) .prompt-symbol{color:#916d29;background:#b89b3d14}.setup-card{box-shadow:var(--shadow-sm);border-color:var(--border)}.practice-setup footer .primary{color:#fff}</style>
