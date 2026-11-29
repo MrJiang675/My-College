@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BorderBeam from '@/components/ui/BorderBeam.vue'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -86,7 +87,7 @@ async function generate() {
     error.value = '实验需求暂未保存，请返回提问页填写，或选择内置模型。'
     return
   }
-  if (!auth.accessToken) {
+  if (!auth.accessToken || auth.accessToken === 'local-demo-token') {
     error.value = '请先登录后再生成'
     return
   }
@@ -119,7 +120,7 @@ async function generate() {
             title: String(e.data.title || state.draft.experimentName || '模拟实验'),
             summary: String(e.data.summary || ''),
             html: sandboxHtml(e.data.html),
-            usedModel: String(e.data.usedModel || 'deepseek-flash'),
+            usedModel: String(e.data.usedModel || 'DeepSeek AI'),
             reasoningMode: String(e.data.reasoningMode || 'fast'),
           }
           status.value = '生成完成，请核对默认参数与原理假设'
@@ -204,7 +205,7 @@ function exportHtml() {
   if (state.result)
     downloadBlob(
       new Blob([sandboxHtml(state.result.html)], { type: 'text/html;charset=utf-8' }),
-      'Argus-模拟实验.html',
+      '格物问津-模拟实验.html',
     )
 }
 async function copyCode() {
@@ -228,7 +229,7 @@ function exportRecords() {
       keys.map(cell).join(','),
       ...records.value.map((r) => keys.map((k) => cell(r[k])).join(',')),
     ].join('\r\n')
-  downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'Argus-仿真记录-非实测.csv')
+  downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), '格物问津-仿真记录-非实测.csv')
 }
 function adjust() {
   if (!feedback.value.trim()) return
@@ -275,7 +276,9 @@ onUnmounted(() => {
             : state.result?.title || state.draft.experimentName || '专属模拟实验台'
         }}</strong
         ><small>{{
-          state.mode === 'builtin' ? '内置确定性模型' : 'DeepSeek-V4.1-Flash 动态原理仿真'
+          state.mode === 'builtin'
+            ? '内置确定性模型'
+            : state.result?.usedModel || 'DeepSeek AI 动态原理仿真'
         }}</small>
       </div>
       <div class="tools">
@@ -381,15 +384,17 @@ onUnmounted(() => {
           <p>{{ runtimeError }}</p>
           <button :disabled="repairing || busy" @click="repair">
             {{ repairing ? '正在修复…' : '一键 AI 自动修复' }}</button
-          ><button @click="builtin('formula')">改用内置公式画图器兜底</button>
+          ><button @click="back">返回修改描述</button
+          ><button @click="builtin('formula')">改用 7 套内置实验 / 公式画图器</button>
         </div>
         <section v-if="busy" class="progress-stage" aria-live="polite">
+          <BorderBeam :active="busy" />
           <span class="spinner" />
           <h2>{{ status }}</h2>
           <p>
             已生成 <b>{{ received.toLocaleString() }}</b> 个字符
           </p>
-          <small>理解实验原理 → 构建方程与动画 → 完善交互界面</small
+          <small>理解实验原理 → 构建方程与 Canvas/SVG → 渲染可交互画布</small
           ><button @click="back">取消并返回</button>
         </section>
         <section v-else-if="error && state.mode === 'ai' && !state.result" class="progress-stage">
@@ -397,7 +402,8 @@ onUnmounted(() => {
           <p role="alert">{{ error }}</p>
           <div>
             <button class="primary" :disabled="repairing" @click="generate">重试生成</button
-            ><button @click="builtin('formula')">改用内置公式画图器兜底</button>
+            ><button @click="back">返回修改描述</button
+            ><button @click="builtin('formula')">改用 7 套内置实验 / 公式画图器</button>
           </div>
         </section>
         <AiSimulationSandbox
@@ -596,7 +602,7 @@ form input {
 }
 .primary {
   background: var(--brand-primary);
-  color: white;
+  color: var(--primary-foreground);
 }
 @media (max-width: 650px) {
   form {
@@ -658,7 +664,7 @@ form input {
 .study-left button[aria-pressed='true'],
 .study-right button[aria-pressed='true'] {
   background: var(--brand-primary);
-  color: white;
+  color: var(--primary-foreground);
 }
 .canvas-toolbar {
   display: flex;
@@ -731,7 +737,7 @@ form input {
   }
   .pane-tabs [aria-pressed='true'] {
     background: var(--brand-primary);
-    color: white;
+    color: var(--primary-foreground);
   }
   .layout-toggles {
     display: none;
@@ -742,3 +748,30 @@ form input {
   }
 }
 </style>
+
+<style scoped>
+.progress-stage {
+  position: relative;
+  overflow: hidden;
+  background: var(--card);
+  color: var(--card-foreground);
+  border-color: var(--border);
+}
+.study-left,
+.study-right,
+.comparison {
+  background: var(--card);
+  color: var(--card-foreground);
+  border-color: var(--border);
+  border-radius: var(--radius-xl);
+}
+.practice-lab button {
+  border-color: var(--border);
+}
+.practice-lab .primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+</style>
+
+<style scoped>.progress-stage [role="alert"]{padding:12px;border-left:3px solid var(--status-error);border-radius:var(--radius-md);background:var(--status-error-bg);color:var(--status-error)}</style>

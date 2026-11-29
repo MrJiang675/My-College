@@ -42,6 +42,7 @@ export interface LoginPayload {
  * 对应后端 AuthTokensResponse
  */
 export interface AuthSessionResponse {
+  demoResumeToken?: string | null
   /** JWT Access Token，前端需在后续请求头中携带 */
   accessToken: string
   /** 当前用户信息（避免登录后再次请求 /auth/me） */

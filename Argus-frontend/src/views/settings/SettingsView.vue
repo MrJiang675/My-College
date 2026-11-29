@@ -267,3 +267,5 @@ async function handleChangePassword() {
   .settings-card { padding: 24px 20px; }
 }
 </style>
+
+<style scoped>.btn-submit,.btn-submit:hover{background:var(--primary);color:var(--primary-foreground)}.settings-card{background:var(--card);color:var(--card-foreground);border-color:var(--border)}</style>

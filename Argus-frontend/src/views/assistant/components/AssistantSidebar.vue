@@ -68,12 +68,19 @@ function formatRelative(iso: string | null): string {
     <!-- Brand mark -->
     <div class="asst-sidebar__brand">
       <div class="asst-sidebar__brand-mark">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
         </svg>
       </div>
       <div class="asst-sidebar__brand-text">
-        <span class="asst-sidebar__brand-eyebrow">Argus 学习空间</span>
+        <span class="asst-sidebar__brand-eyebrow">格物问津 学习空间</span>
         <span class="asst-sidebar__brand-title">独立会话</span>
       </div>
       <button
@@ -83,7 +90,17 @@ function formatRelative(iso: string | null): string {
         :disabled="loading"
         @click="emit('refresh')"
       >
-        <svg :class="{ 'is-spinning': loading }" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          :class="{ 'is-spinning': loading }"
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <polyline points="23 4 23 10 17 10" />
           <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
         </svg>
@@ -96,14 +113,21 @@ function formatRelative(iso: string | null): string {
         <span>会话记录</span>
         <span class="asst-sidebar__label-dot" />
       </label>
-      <p class="asst-sidebar__hint">
-        会话保存在当前账号，可从历史记录继续。
-      </p>
+      <p class="asst-sidebar__hint">会话保存在当前账号，可从历史记录继续。</p>
     </div>
 
     <!-- New session -->
     <button class="asst-sidebar__new-chat" type="button" @click="emit('new-session')">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <svg
+        width="15"
+        height="15"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
         <line x1="12" y1="5" x2="12" y2="19" />
         <line x1="5" y1="12" x2="19" y2="12" />
       </svg>
@@ -142,7 +166,8 @@ function formatRelative(iso: string | null): string {
                 class="asst-sidebar__item-title"
                 :title="s.title"
                 @dblclick.stop="startEdit(s)"
-              >{{ s.title }}</span>
+                >{{ s.title }}</span
+              >
               <span class="asst-sidebar__item-meta">
                 <span class="asst-sidebar__item-time">{{ formatRelative(s.lastMessageAt) }}</span>
               </span>
@@ -155,7 +180,16 @@ function formatRelative(iso: string | null): string {
                 type="button"
                 @click.stop="startEdit(s)"
               >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
                   <path d="M12 20h9" />
                   <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
                 </svg>
@@ -166,7 +200,16 @@ function formatRelative(iso: string | null): string {
                 type="button"
                 @click.stop="emit('delete-session', s.sessionId)"
               >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
                   <polyline points="3 6 5 6 21 6" />
                   <path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6" />
                 </svg>
@@ -305,7 +348,9 @@ function formatRelative(iso: string | null): string {
 }
 
 @keyframes asst-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Section */
@@ -579,15 +624,24 @@ function formatRelative(iso: string | null): string {
 .asst-sidebar__skeleton {
   height: 40px;
   margin-bottom: 6px;
-  background: linear-gradient(90deg, rgba(148, 163, 184, 0.08), rgba(148, 163, 184, 0.18), rgba(148, 163, 184, 0.08));
+  background: linear-gradient(
+    90deg,
+    rgba(148, 163, 184, 0.08),
+    rgba(148, 163, 184, 0.18),
+    rgba(148, 163, 184, 0.08)
+  );
   background-size: 200% 100%;
   border-radius: 8px;
   animation: asst-shimmer 1.6s linear infinite;
 }
 
 @keyframes asst-shimmer {
-  from { background-position: 200% 0; }
-  to   { background-position: -200% 0; }
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
 }
 
 /* Footer */
@@ -639,7 +693,11 @@ function formatRelative(iso: string | null): string {
 }
 
 @media (max-width: 640px) {
-  .asst-sidebar { padding: 14px 16px; }
-  .asst-sidebar__item-actions { opacity: 1; }
+  .asst-sidebar {
+    padding: 14px 16px;
+  }
+  .asst-sidebar__item-actions {
+    opacity: 1;
+  }
 }
 </style>

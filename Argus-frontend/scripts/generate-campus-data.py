@@ -30,7 +30,7 @@ def main():
             province = re.split(r'[（(]', cells[0])[0]
         if cells[5] == '本科':
             assert province, cells
-            universities.append({'name': re.sub(r'\s+', '', cells[1]), 'province': province})
+            universities.append({'name': re.sub(r'\s+', '', cells[1]), 'province': province, 'city': cells[4]})
     assert len(universities) == 1412
     assert len({s['name'] for s in universities}) == len(universities)
     assert len({s['province'] for s in universities}) == 31

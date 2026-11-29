@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { ref, onMounted, nextTick } from 'vue'
+import { ref, onMounted, nextTick, onUnmounted } from 'vue'
+import GridPattern from '@/components/ui/GridPattern.vue'
+import SpotlightCard from '@/components/ui/SpotlightCard.vue'
+import BorderBeam from '@/components/ui/BorderBeam.vue'
+import ShimmerButton from '@/components/ui/ShimmerButton.vue'
+import BlurRevealText from '@/components/ui/BlurRevealText.vue'
+import NumberTicker from '@/components/ui/NumberTicker.vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import LoginModal from '@/components/LoginModal.vue'
@@ -45,19 +51,44 @@ onMounted(() => {
 
 const features = [
   {
-    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    title: '群通知防坑行动闭环',
-    desc: '按学院年级核对资格，带着缺失文件问老师，把已确认截止时间导出日历。',
+    key: 'practice',
+    code: '02',
+    title: '模拟实验',
+    desc: '7 套经典学科仿真，即点即玩；带上一个问题，让 AI 按需生成交互画布。',
+    detail: '调参数 · 看变化 · 比方案',
+    large: true,
   },
   {
-    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M19 19L16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`,
-    title: '校园小组与项目协作',
-    desc: '通过场景和邀请找到队友，共用资料，把团队成果与本人贡献分开沉淀。',
+    key: 'opps',
+    code: '03',
+    title: '校园机会与办事',
+    desc: '从一份群通知开始，核资格、问口径，把已确认的截止时间排进日历。',
+    detail: '原文核对 · 材料清单 · 行动日程',
+    large: true,
   },
   {
-    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 12C8.5 10.067 10.067 8.5 12 8.5C13.933 8.5 15.5 10.067 15.5 12C15.5 13.933 13.933 15.5 12 15.5C10.067 15.5 8.5 13.933 8.5 12Z" stroke="currentColor" stroke-width="1.5"/></svg>`,
-    title: '经历驱动的模拟面试',
-    desc: '带入自己的项目经历和目标方向，专盯证据薄弱点提问，逐题复盘二轮追问。',
+    key: 'career',
+    code: '05',
+    title: '升学就业',
+    desc: '让项目经历成为证据，把申请要求变成能力矩阵，再练习一次针对性面试。',
+    detail: '能力对标 · 申请陈述 · 模拟面试',
+    large: true,
+  },
+  {
+    key: 'learn',
+    code: '01',
+    title: '学习助手',
+    desc: '讲义与问题并排读，核对前提，再用概念自测检查理解。',
+    detail: '双栏伴读 · 精读 · 自测',
+    large: false,
+  },
+  {
+    key: 'experience',
+    code: '04',
+    title: '我的项目',
+    desc: '在协作中留下个人贡献，把今天的成果沉淀为可复用的经历。',
+    detail: '项目协作 · 资料共享 · 成果沉淀',
+    large: false,
   },
 ]
 
@@ -116,7 +147,7 @@ const cases = [
             <use href="#navPetal" transform="rotate(270 16 16)" />
             <circle cx="16" cy="16" r="5.5" fill="url(#navGrad)" />
           </svg>
-          <span>Argus 学生工作台</span>
+          <span>格物问津<small class="brand-subtitle">大学生一站式工作台</small></span>
         </a>
         <nav class="nav-links">
           <a href="#features">核心功能</a>
@@ -134,61 +165,41 @@ const cases = [
     <!-- ════════ Hero ════════ -->
     <section class="hero">
       <div class="hero-bg">
-        <div class="hero-grid"></div>
+        <GridPattern />
         <div class="hero-glow hero-glow-1"></div>
         <div class="hero-glow hero-glow-2"></div>
       </div>
       <div class="hero-content container">
         <div class="hero-badge">
           <span class="badge-pulse"></span>
-          校园通知防坑 · 项目协作 · 经历驱动面试
+          大学生一站式工作台 · 五维智能中枢
         </div>
         <h1 class="hero-title">
-          群通知，看懂了<br />
-          <span class="text-gradient">更要知道下一步</span>
+          <BlurRevealText text="格物问津" /><small
+            ><BlurRevealText text="从模拟实验 到校园机遇 与生涯探索"
+          /></small>
         </h1>
         <p class="hero-desc">
-          先按学院和年级核对资格，把缺失文件变成问老师的话术，把截止时间导出日历。
-          再把小组项目中的个人贡献沉淀为经历，用真实证据准备针对性面试。
+          让好奇成为实验，让信息成为机会，让每一步大学生活都有据可循。<br />从课堂里的一个问题，到下一段属于你的经历。
         </p>
         <div class="hero-actions">
-          <RouterLink class="btn-outline" to="/preview?module=practice">进入模拟实验（免登录）</RouterLink>
-          <button class="btn-primary" @click="openAuthModal(true)">
-            登录 / 评委快速体验
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M5 12H19M19 12L13 6M19 12L13 18"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-          </button>
-          <button class="btn-outline" @click="navigateToApp()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M8 6L14 12L8 18"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-            进入我的大学
+          <ShimmerButton @click="router.push('/preview?module=practice')"
+            >免登录体验模拟实验 →</ShimmerButton
+          ><button class="btn-outline" @click="openAuthModal(true)">
+            进入格物问津 / 评委快速体验
           </button>
         </div>
 
         <!-- Metrics -->
         <div class="hero-metrics">
           <div class="metric">
-            <span class="metric-value">原文</span>
-            <span class="metric-label">引用核对</span>
+            <span class="metric-value"><NumberTicker :value="7" suffix=" 套" /></span>
+            <span class="metric-label">内置经典实验</span>
           </div>
           <div class="metric-divider"></div>
           <div class="metric">
-            <span class="metric-value">多轮</span>
-            <span class="metric-label">连续追问</span>
+            <span class="metric-value"><NumberTicker :value="5" suffix=" 维" /></span>
+            <span class="metric-label">学习与成长入口</span>
           </div>
           <div class="metric-divider"></div>
           <div class="metric">
@@ -196,7 +207,7 @@ const cases = [
             <span class="metric-label">课程资料组织</span>
           </div>
         </div>
-        <p class="metric-label">界面示意指标，非实测结果。</p>
+        <p class="metric-label">内置实验数量与模块数量；实验结果遵循所列模型假设。</p>
       </div>
     </section>
 
@@ -205,21 +216,26 @@ const cases = [
       <div class="container">
         <div class="section-header scroll-reveal">
           <span class="section-tag">核心功能</span>
-          <h2 class="section-title">从群通知到可执行的下一步</h2>
-          <p class="section-desc">通知核查是起点，小组协作沉淀经历，模拟面试追问证据薄弱点。</p>
+          <h2 class="section-title">你的大学，不只一种可能</h2>
+          <p class="section-desc">五个入口，连接学习、实践、校园机遇与个人成长。</p>
         </div>
 
-        <div class="features-grid">
-          <div
-            v-for="(f, i) in features"
-            :key="i"
-            class="feature-card scroll-reveal"
-            :style="{ transitionDelay: `${i * 0.06}s` }"
+        <div class="features-grid bento-grid">
+          <SpotlightCard
+            v-for="f in features"
+            :key="f.key"
+            class="feature-card"
+            :class="{ 'bento-large': f.large }"
           >
-            <div class="feature-icon" v-html="f.icon"></div>
+            <BorderBeam v-if="f.key === 'practice'" />
+            <span class="ui-badge">{{ f.large ? '核心优势' : '日常陪伴' }} · {{ f.code }}</span>
             <h3>{{ f.title }}</h3>
             <p>{{ f.desc }}</p>
-          </div>
+            <small>{{ f.detail }}</small
+            ><RouterLink :to="'/preview?module=' + f.key"
+              >探索{{ f.title }} <span aria-hidden="true">↗</span></RouterLink
+            >
+          </SpotlightCard>
         </div>
       </div>
     </section>
@@ -285,7 +301,7 @@ const cases = [
           <p>免注册直接体验模拟实验与通知防坑闭环，让每次学习与决策都有据可查。</p>
           <div class="cta-buttons">
             <button class="btn-cta-primary" @click="openAuthModal(true)">体验用户</button>
-            <button class="btn-cta-outline" @click="navigateToApp()">进入我的大学</button>
+            <button class="btn-cta-outline" @click="navigateToApp()">进入格物问津</button>
           </div>
         </div>
       </div>
@@ -316,7 +332,7 @@ const cases = [
                 <use href="#ftPetal" transform="rotate(270 16 16)" />
                 <circle cx="16" cy="16" r="5.5" fill="url(#ftGrad)" />
               </svg>
-              <span>Argus 学生工作台</span>
+              <span>格物问津<small class="brand-subtitle">大学生一站式工作台</small></span>
             </div>
             <p>融合 RAG 与 AI Agent 技术的大学生 AI 学习工作台</p>
           </div>
@@ -327,7 +343,7 @@ const cases = [
             <a href="#cases">应用场景</a>
           </div>
           <div class="footer-col">
-            <h4>接口</h4>
+            <h4>学习与成长</h4>
             <RouterLink to="/preview?module=practice">模拟实验台</RouterLink>
             <RouterLink to="/preview?module=opps">通知防坑指南</RouterLink>
             <RouterLink to="/app/groups">校园协作小组</RouterLink>
@@ -340,7 +356,7 @@ const cases = [
           </div>
         </div>
         <div class="footer-bottom">
-          <p>&copy; 2026 Argus 学生工作台. All rights reserved.</p>
+          <p>&copy; 2026 格物问津. All rights reserved.</p>
         </div>
       </div>
     </footer>
@@ -1064,6 +1080,152 @@ const caseIcons: Record<string, string> = {
     gap: 32px;
   }
 }
+</style>
 
-:global([data-theme='dark']) .btn-cta-primary { background: #fff; color: #174b48; }
+<style scoped>
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--background);
+}
+.hero-title {
+  font-size: clamp(50px, 7vw, 88px);
+  letter-spacing: -0.055em;
+  color: var(--foreground);
+}
+.hero-title small {
+  display: block;
+  font-size: clamp(19px, 2.7vw, 32px);
+  letter-spacing: -0.02em;
+  margin-top: 24px;
+  line-height: 1.6;
+}
+.hero-desc {
+  color: var(--muted-foreground);
+}
+.brand-subtitle {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  font-weight: 400;
+  color: var(--muted-foreground);
+  margin-top: 4px;
+}
+.navbar {
+  backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--background) 94%, transparent);
+  border-color: var(--border);
+}
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 18px;
+}
+.bento-grid .feature-card {
+  grid-column: span 3;
+  text-align: left;
+  padding: 30px;
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+.bento-grid .bento-large {
+  grid-column: span 6;
+  min-height: 290px;
+}
+.bento-grid .bento-large:first-child {
+  grid-column: span 7;
+}
+.bento-grid .bento-large:nth-child(2) {
+  grid-column: span 5;
+}
+.bento-grid h3 {
+  font-size: 24px;
+  margin: 28px 0 14px;
+}
+.bento-grid p {
+  color: var(--muted-foreground);
+  line-height: 1.9;
+}
+.bento-grid small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  margin: 22px 0;
+}
+.bento-grid a {
+  display: flex;
+  justify-content: space-between;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 650;
+}
+.hero-badge {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  border-color: var(--border);
+}
+.hero-actions .btn-outline,
+.btn-cta-primary {
+  background: var(--card);
+  color: var(--card-foreground);
+  border-color: var(--border);
+}
+.cta-card {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.cta-card h2,
+.cta-card p {
+  color: inherit;
+}
+.btn-cta-outline {
+  color: var(--primary-foreground);
+  border-color: currentColor;
+}
+.metric-value {
+  color: var(--foreground);
+}
+@media (max-width: 800px) {
+  .bento-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bento-grid .feature-card,
+  .bento-grid .bento-large,
+  .bento-grid .bento-large:first-child,
+  .bento-grid .bento-large:nth-child(2) {
+    grid-column: auto;
+    min-height: 0;
+  }
+  .hero-actions {
+    align-items: stretch;
+  }
+  .hero-actions > * {
+    width: 100%;
+    justify-content: center;
+  }
+  .hero-title small {
+    font-size: 20px;
+  }
+  .nav-brand .brand-subtitle {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .badge-pulse {
+    animation: none;
+  }
+}
+</style>
+
+<style scoped>
+.btn-nav-cta {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
 </style>

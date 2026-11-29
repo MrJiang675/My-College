@@ -71,7 +71,9 @@ defineExpose({ focus, setText })
       <!-- Context chip -->
       <div v-if="groupName" class="qa-composer__context">
         <span class="qa-composer__context-dot" />
-        <span class="qa-composer__context-text">正在询问：<strong>{{ groupName }}</strong></span>
+        <span class="qa-composer__context-text"
+          >正在询问：<strong>{{ groupName }}</strong></span
+        >
       </div>
 
       <div class="qa-composer__shell" :class="{ 'is-disabled': disabled }">
@@ -105,7 +107,16 @@ defineExpose({ focus, setText })
             </template>
             <template v-else>
               <span>发送</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
                 <line x1="5" y1="12" x2="19" y2="12" />
                 <polyline points="12 5 19 12 12 19" />
               </svg>
@@ -158,8 +169,13 @@ defineExpose({ focus, setText })
 }
 
 @keyframes pulse-ctx {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
 }
 
 .qa-composer__context-text {
@@ -313,13 +329,53 @@ defineExpose({ focus, setText })
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (max-width: 640px) {
-  .qa-composer { padding: 12px; }
-  .qa-composer__shell { padding: 10px 11px 9px; }
-  .qa-composer__context { border-radius: var(--radius-sm); }
-  .qa-composer__send { padding: 8px 14px; }
+  .qa-composer {
+    padding: 12px;
+  }
+  .qa-composer__shell {
+    padding: 10px 11px 9px;
+  }
+  .qa-composer__context {
+    border-radius: var(--radius-sm);
+  }
+  .qa-composer__send {
+    padding: 8px 14px;
+  }
+}
+</style>
+
+<style scoped>
+.qa-composer__shell {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--input);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xs);
+}
+.qa-composer__shell:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--ring);
+}
+.qa-composer__input {
+  resize: none;
+  background: transparent;
+  color: var(--card-foreground);
+}
+.qa-composer__send {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+  border-radius: var(--radius-lg);
+}
+kbd {
+  background: var(--muted);
+  color: var(--muted-foreground);
+  border-color: var(--border);
 }
 </style>

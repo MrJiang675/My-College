@@ -17,7 +17,14 @@ const emit = defineEmits<{
 
     <div class="qa-empty__inner">
       <div class="qa-empty__mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
           <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
           <path d="M8 7h8M8 11h6" />
@@ -40,7 +47,7 @@ const emit = defineEmits<{
 
       <div class="qa-empty__scope">
         <strong>完整课程知识库在此</strong>
-        <p>短材料追问请到「我的大学 → 学习助手」。</p>
+        <p>短材料追问请到「格物总览 → 学习助手」。</p>
       </div>
 
       <EmptyExampleCards
@@ -200,8 +207,15 @@ const emit = defineEmits<{
 }
 
 @media (max-width: 640px) {
-  .qa-empty { padding: 24px 16px; }
-  .qa-empty__scope { flex-direction: column; gap: 2px; }
-  .qa-empty__context { border-radius: var(--radius-sm); }
+  .qa-empty {
+    padding: 24px 16px;
+  }
+  .qa-empty__scope {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .qa-empty__context {
+    border-radius: var(--radius-sm);
+  }
 }
 </style>

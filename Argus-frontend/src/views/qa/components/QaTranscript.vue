@@ -49,12 +49,21 @@ watch(
 </script>
 
 <template>
-  <div class="qa-transcript">
+  <div class="qa-transcript ui-scroll-fade">
     <header class="qa-transcript__head">
       <div class="qa-transcript__head-left">
         <span class="qa-transcript__eyebrow">当前会话</span>
         <h2 class="qa-transcript__title">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <ellipse cx="12" cy="5" rx="9" ry="3" />
             <path d="M3 5v7c0 1.7 4 3 9 3s9-1.3 9-3V5" />
             <path d="M3 12v7c0 1.7 4 3 9 3s9-1.3 9-3v-7" />
@@ -215,8 +224,15 @@ watch(
     padding: 13px 12px 11px;
   }
 
-  .qa-transcript__head-left { width: 100%; }
-  .qa-transcript__title { align-items: flex-start; line-height: 1.45; }
-  .qa-transcript__title svg { margin-top: 3px; }
+  .qa-transcript__head-left {
+    width: 100%;
+  }
+  .qa-transcript__title {
+    align-items: flex-start;
+    line-height: 1.45;
+  }
+  .qa-transcript__title svg {
+    margin-top: 3px;
+  }
 }
 </style>

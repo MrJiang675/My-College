@@ -51,9 +51,9 @@ const currentTitle = computed(() => {
         : '协作小组'
   if (route.path.startsWith('/app/college')) {
     const moduleKey = String(route.params.module || 'college') as ModuleGuideKey
-    return moduleGuides[moduleKey]?.title ?? '我的大学'
+    return moduleGuides[moduleKey]?.title ?? '格物总览'
   }
-  return (route.meta.title as string) || 'Argus 学生工作台'
+  return (route.meta.title as string) || '格物问津'
 })
 
 const assistantVisible = ref(false)
@@ -143,8 +143,8 @@ interface MenuItem {
 const allMenuItems: MenuItem[] = [
   {
     key: 'college',
-    label: '我的大学',
-    group: '学生工作台',
+    label: '格物总览',
+    group: '大学生一站式工作台',
     icon: '⌂',
     path: '/app/college',
     roles: ['USER'],
@@ -158,7 +158,7 @@ const allMenuItems: MenuItem[] = [
   ].map(([key, label]) => ({
     key: 'college-' + key,
     label: label!,
-    group: '学生工作台',
+    group: '大学生一站式工作台',
     icon: '',
     path: key === 'project' ? '/app/groups?tab=projects' : '/app/college/' + key,
     roles: ['USER'],
@@ -282,8 +282,8 @@ function navigateTo(path: string) {
           </svg>
         </div>
         <div v-show="!sidebarCollapsed" class="sidebar-brand__text">
-          <span class="sidebar-brand__eyebrow">Argus · Campus</span>
-          <span class="sidebar-brand__title">学生工作台</span>
+          <span class="sidebar-brand__eyebrow">大学生一站式工作台</span>
+          <span class="sidebar-brand__title">格物问津</span>
         </div>
       </div>
 
@@ -291,7 +291,7 @@ function navigateTo(path: string) {
       <nav class="sidebar-nav" aria-label="主导航">
         <section v-for="group in menuGroups" :key="group.label">
           <button
-            v-if="group.label === '学生工作台' && !sidebarCollapsed"
+            v-if="group.label === '大学生一站式工作台' && !sidebarCollapsed"
             class="sidebar-nav__label tree-toggle"
             :aria-expanded="workspaceExpanded"
             @click="workspaceExpanded = !workspaceExpanded"
@@ -300,8 +300,8 @@ function navigateTo(path: string) {
           </button>
           <p v-else-if="!sidebarCollapsed" class="sidebar-nav__label">{{ group.label }}</p>
           <div
-            v-show="group.label !== '学生工作台' || workspaceExpanded"
-            :class="{ 'workspace-tree': group.label === '学生工作台' && !sidebarCollapsed }"
+            v-show="group.label !== '大学生一站式工作台' || workspaceExpanded"
+            :class="{ 'workspace-tree': group.label === '大学生一站式工作台' && !sidebarCollapsed }"
           >
             <a
               v-for="item in group.items"
@@ -378,7 +378,7 @@ function navigateTo(path: string) {
             </svg>
           </button>
           <div class="breadcrumb">
-            <span class="breadcrumb-eyebrow">Argus</span>
+            <span class="breadcrumb-eyebrow">格物问津</span>
             <span class="breadcrumb-sep">/</span>
             <span class="breadcrumb-current">{{ currentTitle }}</span>
           </div>
@@ -1252,5 +1252,50 @@ function navigateTo(path: string) {
   .theme-segment {
     flex-shrink: 0;
   }
+}
+</style>
+
+<style scoped>
+.sidebar {
+  background: var(--sidebar);
+  color: var(--sidebar-foreground);
+  border-color: var(--sidebar-border);
+}
+.sidebar-brand__title {
+  color: var(--sidebar-foreground);
+  font-size: 21px;
+  letter-spacing: 0.08em;
+}
+.sidebar-brand__eyebrow {
+  color: var(--muted-foreground);
+  font-size: 10px;
+}
+.nav-item {
+  border-radius: var(--radius-md);
+  color: var(--sidebar-foreground);
+}
+.nav-item.is-active,
+.workspace-tree .nav-item.is-active {
+  background: var(--sidebar-accent);
+  color: var(--sidebar-accent-foreground);
+}
+.nav-item.is-active:before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  background: var(--sidebar-accent-foreground);
+  border-radius: 3px;
+}
+.sidebar-footer {
+  border-color: var(--sidebar-border);
+  background: var(--sidebar);
+}
+.topbar {
+  background: var(--card);
+  border-color: var(--border);
+  color: var(--card-foreground);
 }
 </style>

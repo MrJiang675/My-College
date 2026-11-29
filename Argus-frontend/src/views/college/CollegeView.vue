@@ -1,11 +1,15 @@
 <script setup lang="ts">
+import { learningSamples } from '@/constants/learningSamples'
+import NumberTicker from '@/components/ui/NumberTicker.vue'
+import SpotlightCard from '@/components/ui/SpotlightCard.vue'
+function closeProfile() { profile.value=false;try{sessionStorage.setItem(`gewu.profile.seen:${auth.currentUser?.userId||'preview'}`,'1')}catch{} }
 function saveProfile() {
-  profile.value = false
+  closeProfile()
   flush()
 }
 const materialTab = ref('upload')
 const uploader = ref<InstanceType<typeof MaterialFileUploader>>()
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import MarkdownContent from '@/components/MarkdownContent.vue'
 import PracticeSetupPage from './components/PracticeSetupPage.vue'
 import { moduleInputConfig } from '@/constants/moduleInputConfig'
@@ -32,7 +36,7 @@ function exportWorkspace() {
   )
   const a = document.createElement('a')
   a.href = url
-  a.download = 'Argus-工作台备份.json'
+  a.download = '格物问津-工作台备份.json'
   a.click()
   URL.revokeObjectURL(url)
 }
@@ -93,7 +97,6 @@ const {
   guideKey,
   state,
   adaptProfile,
-  moduleCodes,
   currentKey,
   newPage,
   page,
@@ -151,6 +154,7 @@ const {
   snapshot,
   saveBeforeInterview,
 } = useCollegeWorkspace(props)
+watch([loaded,()=>auth.currentUser?.userId],()=>{if(loaded.value&&auth.currentUser?.userCode.startsWith('demo_guest_')){try{profile.value=sessionStorage.getItem(`gewu.profile.seen:${auth.currentUser.userId}`)!=='1'}catch{profile.value=true}}},{immediate:true})
 </script>
 
 <template>
@@ -172,49 +176,20 @@ const {
     </div>
 
     <template v-else>
-      <ModuleGuideHeader :guide-key="guideKey" eyebrow="Argus · 学生工作台">
+      <ModuleGuideHeader :guide-key="guideKey" eyebrow="格物问津 · 大学生一站式工作台" hide-guide>
         <template #actions>
-          <button
-            v-if="mod === 'learn'"
-            class="sync-status learning-sync"
-            type="button"
-            :class="{ 'is-conflict': conflictHint }"
-            @click="flush"
-            aria-live="polite"
-          >
-            <span class="sync-status__dot" />{{ status || '已同步' }}
-          </button>
-          <button class="btn-secondary" @click="exportWorkspace">导出工作台备份</button>
-          <button v-if="!home" class="btn-secondary" @click="clearHistory">清理本页对话</button>
-
-          <button
-            v-if="auth.currentUser?.userCode.startsWith('demo_guest_') || props.previewMode"
-            type="button"
-            class="btn-secondary"
-            @click="resetDemoWorkspace"
-          >
-            重置演示数据
-          </button>
-          <button v-if="!home" type="button" class="btn-secondary" @click="openGlobalAssistant">
-            问助手
-          </button>
-          <button type="button" class="btn-secondary" @click="profile = !profile">
-            {{
-              state.school && state.major
-                ? [state.school, state.major, state.grade].filter(Boolean).join(' · ')
-                : '填写校园档案'
-            }}
-          </button>
-          <button v-if="home" type="button" class="btn-secondary" @click="overviewOpen = true">
-            30 秒看懂
-          </button>
+          <span class="sync-status learning-sync" aria-live="polite"><span class="sync-status__dot"/>{{status||'已同步'}}</span>
+          <button type="button" class="btn-secondary profile-status" @click="profile = !profile">{{state.school && state.major ? [state.school,state.major,state.grade].filter(Boolean).join(' · ') : '填写校园档案'}} ✎</button>
+          <button type="button" class="btn-secondary" aria-label="使用引导" @click="overviewOpen = true">ⓘ 使用引导</button>
+          <el-dropdown trigger="click"><button type="button" class="btn-secondary" aria-label="更多工作台操作">··· 更多</button><template #dropdown><el-dropdown-menu><el-dropdown-item @click="exportWorkspace">导出工作台备份</el-dropdown-item><el-dropdown-item v-if="auth.currentUser?.userCode.startsWith('demo_guest_') || props.previewMode" @click="resetDemoWorkspace">重置演示数据</el-dropdown-item><el-dropdown-item v-if="!home" @click="clearHistory">清理本页对话</el-dropdown-item><el-dropdown-item v-if="!home" @click="openGlobalAssistant">问助手</el-dropdown-item></el-dropdown-menu></template></el-dropdown>
         </template>
       </ModuleGuideHeader>
 
       <CampusProfileCard
         :visible="profile"
+        :demo="!!auth.currentUser?.userCode.startsWith('demo_guest_')"
         :state="state"
-        @close="profile = false"
+        @close="closeProfile"
         @save="saveProfile"
       />
 
@@ -242,6 +217,22 @@ const {
           </div>
         </section>
 
+        <div class="overview-metrics">
+          <div>
+            <small>校园档案完整度</small
+            ><NumberTicker
+              :value="
+                [state.school, state.dept, state.major, state.grade].filter(Boolean).length * 25
+              "
+              suffix="%"
+            />
+          </div>
+          <div>
+            <small>已载入材料页</small
+            ><NumberTicker :value="Object.values(state.pages).filter((p) => p.sourceName).length" />
+          </div>
+          <div><small>个人项目经历</small><NumberTicker :value="state.entries.length" /></div>
+        </div>
         <div class="home-grid">
           <section class="task-section" aria-label="工作台功能">
             <div class="section-heading">
@@ -251,21 +242,24 @@ const {
               </div>
             </div>
             <div class="task-grid">
-              <RouterLink
+              <SpotlightCard
                 v-for="(name, key) in Object.fromEntries(
                   Object.entries(names).filter(([key]) => key !== 'project'),
                 )"
                 :key="key"
-                :to="'/app/college/' + key"
-                class="task-card"
+                :interactive="false"
               >
-                <span class="task-card__index">{{
-                  String(Object.keys(names).indexOf(key) + 1).padStart(2, '0')
-                }}</span>
-                <strong>{{ name }}</strong>
-                <small>{{ moduleGuides[key as ModuleGuideKey].subtitle }}</small>
-                <b aria-hidden="true">↗</b>
-              </RouterLink>
+                <RouterLink :to="'/app/college/' + key" class="task-card">
+                  <span class="task-card__index">{{
+                    String(Object.keys(names).indexOf(key) + 1).padStart(2, '0')
+                  }}</span>
+                  <span v-if="['practice', 'opps', 'career'].includes(String(key))" class="ui-badge"
+                    >核心优势</span
+                  ><strong>{{ name }}</strong>
+                  <small>{{ moduleGuides[key as ModuleGuideKey].subtitle }}</small>
+                  <b aria-hidden="true">↗</b>
+                </RouterLink></SpotlightCard
+              >
             </div>
           </section>
           <aside class="home-aside">
@@ -403,7 +397,7 @@ const {
         >
           <div class="module-main">
             <section v-if="mod === 'learn'" class="learning-controls">
-              <div class="learning-modes" role="group" aria-label="学习方式">
+              <div class="learning-modes ui-segmented" role="group" aria-label="学习方式">
                 <button
                   v-for="mode in ['短材料精读', '课程知识库问答', '概念自测出题']"
                   :key="mode"
@@ -490,13 +484,14 @@ const {
                       粘贴文本
                     </button>
                   </div>
+                  <div v-if="mod === 'learn'" class="learning-sample-chips" aria-label="跨学科示范讲义"><button v-for="sample in learningSamples" :key="sample.id" type="button" class="btn-secondary" @click="() => {applyMaterial(sample.body,sample.fileName);materialTab='text'}">{{sample.title}}</button></div>
                   <MaterialFileUploader
                     v-show="mod !== 'learn' || materialTab === 'upload'"
                     ref="uploader"
                     :compact="mod === 'learn'"
                     @extracted="applyMaterial"
                   />
-                  <div v-if="page.sourceName" class="material-chip">
+                  <div v-if="page.sourceName" class="material-chip ui-badge">
                     <span>▤ {{ page.sourceName }}</span
                     ><button type="button" @click="removeMaterial" aria-label="移除当前材料">
                       ×
@@ -508,6 +503,7 @@ const {
                     aria-label="材料原文"
                     :placeholder="inputConfig.materialPlaceholder"
                   ></textarea>
+                  <p v-if="mod === 'learn' && !page.group && page.source.trim().length < 30" class="topic-hint" role="status">你当前输入的是主题关键词，系统将先做概念精讲；如需逐句核对课堂原文，可点上方按钮填入示范讲义或上传笔记。</p>
                   <div v-if="mod !== 'learn'" class="material-input__footer">
                     <small>内联短材料用于逐句核对；大讲义请上传知识库</small>
                     <RouterLink to="/app/documents">上传到知识库 →</RouterLink>
@@ -634,7 +630,7 @@ const {
                   编辑为申请陈述草稿
                 </button>
                 <div class="turn__answer">
-                  <span>Argus</span>
+                  <span>格物问津</span>
                   <MarkdownContent :content="turn.a" />
                 </div>
                 <details v-if="turn.citations.length" class="citation-details">
@@ -759,29 +755,18 @@ const {
           </aside>
         </div>
       </template>
-
-      <button
-        v-if="!home && mod !== 'learn'"
-        class="floating-assistant"
-        type="button"
-        @click="openGlobalAssistant"
-      >
-        Argus · {{ moduleCodes[mod] }} 助教
-      </button>
-
-      <button
-        v-if="mod !== 'learn'"
-        class="sync-status"
-        type="button"
-        :class="{ 'is-conflict': conflictHint }"
-        @click="flush"
-        aria-live="polite"
-      >
-        <span class="sync-status__dot" />{{ status || '已同步' }}
-      </button>
     </template>
 
-    <WorkspaceOverview v-model="overviewOpen" @dismiss="dismissOverview" />
+    <WorkspaceOverview
+      v-model="overviewOpen"
+      :guide-key="guideKey"
+      :profile-completion="
+        [state.school, state.dept, state.major, state.grade].filter(Boolean).length * 25
+      "
+      :material-count="Object.values(state.pages).filter((p) => p.sourceName).length"
+      :entry-count="state.entries.length"
+      @dismiss="dismissOverview"
+    />
   </main>
 </template>
 
@@ -821,3 +806,7 @@ const {
   color: var(--text-secondary);
 }
 </style>
+
+<style scoped>.profile-status{max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:540px){.profile-status{max-width:100%}}</style>
+
+<style scoped>.learning-sample-chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}.learning-sample-chips button{font-size:11px;padding:6px 9px;min-height:30px;text-align:left}.topic-hint{font-size:12px;line-height:1.7;color:var(--accent-foreground);background:var(--accent);padding:10px;border-radius:var(--radius-md)}</style>

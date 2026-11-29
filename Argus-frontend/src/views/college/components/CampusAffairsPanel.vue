@@ -30,3 +30,34 @@ defineProps<{ mod: string }>()
   </section>
 </template>
 <style scoped src="../college.css"></style>
+
+<style scoped>
+.panel {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: none;
+}
+.source-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.source-panel__actions input {
+  flex: 1;
+  min-width: 0;
+}
+.notice-list li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.status-badge--warning {
+  background: var(--status-warning-bg);
+  color: var(--status-warning);
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+</style>

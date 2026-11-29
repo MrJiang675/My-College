@@ -35,7 +35,7 @@ const placeholder = computed(() => {
   if (kbBlocked.value) return '请先选择要检索的知识库群组'
   if (props.streaming) return '正在接收回答…（按 Esc 中断）'
   return props.mode === 'CHAT'
-    ? '和 Argus 聊点什么？按 Enter 发送 / Shift + Enter 换行'
+    ? '和 格物问津 聊点什么？按 Enter 发送 / Shift + Enter 换行'
     : '在知识库中提问，答案会附带证据引用'
 })
 
@@ -86,19 +86,36 @@ defineExpose({ focus, setText })
 <template>
   <div class="acx">
     <div class="acx__wrap">
-      <div class="acx__shell" :class="{ 'is-disabled': disabled, 'is-kb': isKb, 'is-streaming': streaming }">
+      <div
+        class="acx__shell"
+        :class="{ 'is-disabled': disabled, 'is-kb': isKb, 'is-streaming': streaming }"
+      >
         <!-- Meta bar -->
         <div class="acx__meta">
           <ModeSwitcher :mode="mode" @update:mode="(m) => emit('update:mode', m)" />
 
           <!-- KB picker (only in KB_SEARCH) -->
           <div v-if="isKb" class="acx__kb">
-            <svg class="acx__kb-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg
+              class="acx__kb-icon"
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <ellipse cx="12" cy="5" rx="9" ry="3" />
               <path d="M3 5v7c0 1.7 4 3 9 3s9-1.3 9-3V5" />
               <path d="M3 12v7c0 1.7 4 3 9 3s9-1.3 9-3v-7" />
             </svg>
-            <select v-model="groupValue" class="acx__kb-select" :class="{ 'is-empty': selectedGroupId === null }">
+            <select
+              v-model="groupValue"
+              class="acx__kb-select"
+              :class="{ 'is-empty': selectedGroupId === null }"
+            >
               <option :value="null" disabled>选择知识库…</option>
               <option v-for="g in groups" :key="g.groupId" :value="g.groupId">
                 {{ g.groupName }} · {{ g.relation === 'OWNER' ? '管理员' : '成员' }}
@@ -155,7 +172,16 @@ defineExpose({ focus, setText })
             @click="submit"
           >
             <span>发送</span>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <line x1="5" y1="12" x2="19" y2="12" />
               <polyline points="12 5 19 12 12 19" />
             </svg>
@@ -221,8 +247,17 @@ defineExpose({ focus, setText })
 }
 
 @keyframes acx-breathing {
-  0%, 100% { box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.12), 0 8px 20px rgba(0, 0, 0, 0.05); }
-  50%     { box-shadow: 0 0 0 5px rgba(74, 144, 217, 0.18), 0 8px 20px rgba(0, 0, 0, 0.05); }
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 3px rgba(74, 144, 217, 0.12),
+      0 8px 20px rgba(0, 0, 0, 0.05);
+  }
+  50% {
+    box-shadow:
+      0 0 0 5px rgba(74, 144, 217, 0.18),
+      0 8px 20px rgba(0, 0, 0, 0.05);
+  }
 }
 
 .acx__shell.is-disabled {
@@ -254,8 +289,14 @@ defineExpose({ focus, setText })
 }
 
 @keyframes acx-kb-in {
-  from { opacity: 0; transform: translateX(-4px); }
-  to   { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 .acx__kb-icon {
@@ -317,8 +358,15 @@ defineExpose({ focus, setText })
 }
 
 @keyframes acx-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50%     { opacity: 0.4; transform: scale(0.75); }
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.75);
+  }
 }
 
 /* Input */
@@ -453,12 +501,54 @@ defineExpose({ focus, setText })
 }
 
 @media (max-width: 640px) {
-  .acx { padding: 12px; }
-  .acx__shell { padding: 10px 11px 9px; }
-  .acx__meta { gap: 8px; }
-  .acx__kb { max-width: 100%; border-radius: var(--radius-sm); }
-  .acx__kb-select { max-width: min(200px, calc(100vw - 120px)); }
-  .acx__btn { padding: 8px 14px; }
+  .acx {
+    padding: 12px;
+  }
+  .acx__shell {
+    padding: 10px 11px 9px;
+  }
+  .acx__meta {
+    gap: 8px;
+  }
+  .acx__kb {
+    max-width: 100%;
+    border-radius: var(--radius-sm);
+  }
+  .acx__kb-select {
+    max-width: min(200px, calc(100vw - 120px));
+  }
+  .acx__btn {
+    padding: 8px 14px;
+  }
 }
 </style>
 
+<style scoped>
+.acx__shell {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--input);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xs);
+}
+.acx__shell:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--ring);
+}
+.acx__input {
+  resize: none;
+  background: transparent;
+  color: var(--card-foreground);
+}
+.acx__btn--send {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+  border-radius: var(--radius-lg);
+}
+kbd {
+  background: var(--muted);
+  color: var(--muted-foreground);
+  border-color: var(--border);
+}
+</style>

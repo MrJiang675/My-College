@@ -154,3 +154,56 @@ return Flux.defer(() -> {
 ```
 
 **安全执行不等于学科正确。** 真实光学样例可以正常运行，却把空气到玻璃的临界角标错。应先核对 n1>n2 才可使用 asin(n2/n1)，否则临界角不存在；通过修复后再测边界。此类检查不能由“没有 JS 报错”替代，界面必须明确其为定性仿真。
+
+
+## 2026-11-29：恢复令牌、定时清理与输入体验
+
+### 事务与能力令牌
+
+JWT access、httpOnly refresh、演示恢复令牌用途不同。恢复令牌只能用于恢复或替换对应演示账号，随机32字节，服务端仅保存SHA-256摘要；恢复后轮换。有效性检查必须在服务端使用固定时钟边界测试，前端倒计时只负责展示。事务中锁定状态行，恢复与定时删除不能同时认领同一份状态。
+
+```java
+// 之前：只签发登录令牌，退出仅撤销refresh。
+return tokens;
+// 现在：创建时发独立恢复凭证；退出记录120秒截止；恢复后轮换。
+return withResumeToken(tokens, demoLifecycle.issue(tokens.userId()));
+// 条件必须严格晚于now；恰好到期即拒绝恢复。
+if (deadline == null || !deadline.isAfter(LocalDateTime.now(clock))) throw expired;
+```
+
+`@Scheduled`不是精确倒计时，30秒扫描意味着删除有调度延迟；恢复资格仍在120秒立即失效。数据库清理不能把“演示账号所属共享组”误当作“所有数据都属于演示账号”。先保护他人数据与转交拥有者，再按外键顺序删除，不能任意重写全库外键。测试在隔离事务中构造关联数据并ROLLBACK，不能拿共享库做破坏性试验。
+
+### HTTP压缩、超时与资源所有权
+
+```java
+// 之前：identity以外一律拒绝，前端看不到具体失败原因。
+if (!encoding.equals("identity")) throw unsupported;
+// 现在：区分gzip/deflate，压缩体和解压体都设2MB限制。
+try (var decoded = new GZIPInputStream(raw)) { /* bounded read */ }
+// 超时先取消future并关闭活动socket，worker真正退出时才归还并发许可。
+```
+
+`Future.cancel(true)`不保证原生DNS/Socket操作立即退出，不能在调用方提前归还信号量，否则超时请求会突破并发限制。Socket需要显式关闭；自建Inflater需要调用end释放资源。SSRF校验还必须对每次重定向重新查DNS并钉扎实际连接地址。浏览器UA不代表能绕过网站403或校园网登录限制。
+
+### 虚拟列表与全量数据
+
+```vue
+<!-- 之前：为性能限制选项数量，难以浏览完整学校列表。 -->
+<el-select><el-option v-for="school in limitedSchools" /></el-select>
+<!-- 现在：数据全量过滤排序，仅虚拟化渲染可见行。 -->
+<el-select-v2 :options="visibleSchools" filterable allow-create :height="260" />
+```
+
+全量数据不等于一次创建全部DOM节点。省市筛选用于浏览；直接搜索应跨省市匹配。展示字段可以增加城市，但提交接口仍保持校名字符串，避免不必要的前后端契约迁移。
+
+### AI输入门槛与证据边界
+
+```ts
+// 之前：缺要求或逐条经历就不允许开始。
+if (missingRequirements || missingEntries) return
+// 现在：背景/已有经历任选一种，加目标即可先分析。
+if (!target || (!background && !selectedEntries.length)) return
+// 自述用于准备建议，不能提升为“已证明能力”。
+```
+
+短主题与原文精读是两种证据模式：主题可以用通识解释且标明来源性质，讲义核对必须保留可匹配原句。UI不能用“无引用”一刀切覆盖短主题答案。通知结果折叠原文时要保留完整内容和定位能力，摘要不等于删除证据。交互夹具测试只能证明请求和展示逻辑，不能证明真实模型质量或公网网络可用性。

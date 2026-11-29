@@ -148,7 +148,7 @@ function exportRecord() {
   const url = URL.createObjectURL(blob),
     a = document.createElement('a')
   a.href = url
-  a.download = 'argus-experiment.json'
+  a.download = '格物问津-实验记录.json'
   a.click()
   URL.revokeObjectURL(url)
 }
@@ -162,11 +162,11 @@ const quickValues: Record<string, number[]> = {
   样本量: [10, 25, 100],
   均值: [0, 1, 2],
 }
-defineExpose({reset,lock,exportRecord})
+defineExpose({ reset, lock, exportRecord })
 </script>
 
 <template>
-  <article class="lab" :class="{embedded}" id="experiment-workspace">
+  <article class="lab" :class="{ embedded }" id="experiment-workspace">
     <header v-if="!embedded">
       <div>
         <small>确定性计算模型 · {{ plugin.discipline }}</small>
@@ -292,71 +292,90 @@ defineExpose({reset,lock,exportRecord})
           ><button @click="requestExplanation">请助手解释差异</button>
         </div>
       </section>
-      <Teleport :to="controlsTarget||'body'" :disabled="!controlsTarget" defer><aside>
-        <p v-if="embedded">控制变量法：建议每次只调一个参数观察变化</p>
-        <nav v-if="!embedded">
-          <button
-            v-for="tab in ['参数调节', '实验步骤与假设', '历史快照对比']"
-            :key="tab"
-            :aria-pressed="inspector === tab"
-            @click="inspector = tab"
-          >
-            {{ tab }}
-          </button>
-        </nav>
-        <template v-if="inspector === '参数调节'"
-          ><label v-for="(param, index) in plugin.parameterSchema" :key="param.name"
-            >{{ param.name }}（{{ param.unit }}）
-            <input
-              type="number"
-              :value="modelValues(current)[index]"
-              :min="param.min"
-              :max="param.max"
-              :step="param.step"
-              @change="edit(index, ($event.target as HTMLInputElement).value)"
-            />
-            <input
-              type="range"
-              :aria-label="param.name"
-              :value="modelValues(current)[index]"
-              :min="param.min"
-              :max="Math.min(param.max, Math.max(param.defaultValue * 4, modelValues(current)[index] || 0, 4))"
-              :step="param.step"
-              @input="edit(index, ($event.target as HTMLInputElement).value)"
-            />
-            <span class="scale"><small>{{param.min}} {{param.unit}}</small><b>{{modelValues(current)[index]}} {{param.unit}}</b><small>{{Math.min(param.max, Math.max(param.defaultValue * 4, modelValues(current)[index] || 0, 4))}} {{param.unit}}</small></span>
+      <Teleport :to="controlsTarget || 'body'" :disabled="!controlsTarget" defer
+        ><aside>
+          <p v-if="embedded">控制变量法：建议每次只调一个参数观察变化</p>
+          <nav v-if="!embedded">
             <button
-              v-for="v in quickValues[param.name] || []"
-              :key="v"
-              @click="edit(index, String(v))"
+              v-for="tab in ['参数调节', '实验步骤与假设', '历史快照对比']"
+              :key="tab"
+              :aria-pressed="inspector === tab"
+              @click="inspector = tab"
             >
-              {{ v }}
-            </button> </label
-          ><label><input v-model="showBaseline" type="checkbox" />显示基准曲线</label
-          ><label><input v-model="showMarkers" type="checkbox" />关键点标注</label></template
-        >
-        <p v-if="inspector === '实验步骤与假设'">
-          {{ plugin.summary }}。先固定条件，记录预测，再改变一个变量。{{
-            current.kind === 'rc'
-              ? '电阻决定电容充至同一比例所需的时间。'
-              : current.kind === 'beam'
-                ? '加载位置和截面决定弯曲响应。'
-                : current.kind === 'normal'
-                  ? '独立同分布样本，已知总体标准差；均值的标准误随样本量平方根下降。'
-                  : '计算结果依赖本页所列参数、单位和适用条件，不替代实测。'
-          }}
-        </p>
-        <template v-if="inspector === '历史快照对比'"
-          ><button
-            v-for="(snap, i) in snapshots || []"
-            :key="i"
-            @click="emit('restore', snap.model)"
+              {{ tab }}
+            </button>
+          </nav>
+          <template v-if="inspector === '参数调节'"
+            ><label v-for="(param, index) in plugin.parameterSchema" :key="param.name"
+              >{{ param.name }}（{{ param.unit }}）
+              <input
+                type="number"
+                :value="modelValues(current)[index]"
+                :min="param.min"
+                :max="param.max"
+                :step="param.step"
+                @change="edit(index, ($event.target as HTMLInputElement).value)"
+              />
+              <input
+                type="range"
+                :aria-label="param.name"
+                :value="modelValues(current)[index]"
+                :min="param.min"
+                :max="
+                  Math.min(
+                    param.max,
+                    Math.max(param.defaultValue * 4, modelValues(current)[index] || 0, 4),
+                  )
+                "
+                :step="param.step"
+                @input="edit(index, ($event.target as HTMLInputElement).value)"
+              />
+              <span class="scale"
+                ><small>{{ param.min }} {{ param.unit }}</small
+                ><b>{{ modelValues(current)[index] }} {{ param.unit }}</b
+                ><small
+                  >{{
+                    Math.min(
+                      param.max,
+                      Math.max(param.defaultValue * 4, modelValues(current)[index] || 0, 4),
+                    )
+                  }}
+                  {{ param.unit }}</small
+                ></span
+              >
+              <button
+                v-for="v in quickValues[param.name] || []"
+                :key="v"
+                @click="edit(index, String(v))"
+              >
+                {{ v }}
+              </button> </label
+            ><label><input v-model="showBaseline" type="checkbox" />显示基准曲线</label
+            ><label><input v-model="showMarkers" type="checkbox" />关键点标注</label></template
           >
-            {{ snap.title }}
-          </button></template
-        >
-        <button class="primary" @click="emit('snapshot')">保存当前快照</button>
-      </aside></Teleport>
+          <p v-if="inspector === '实验步骤与假设'">
+            {{ plugin.summary }}。先固定条件，记录预测，再改变一个变量。{{
+              current.kind === 'rc'
+                ? '电阻决定电容充至同一比例所需的时间。'
+                : current.kind === 'beam'
+                  ? '加载位置和截面决定弯曲响应。'
+                  : current.kind === 'normal'
+                    ? '独立同分布样本，已知总体标准差；均值的标准误随样本量平方根下降。'
+                    : '计算结果依赖本页所列参数、单位和适用条件，不替代实测。'
+            }}
+          </p>
+          <template v-if="inspector === '历史快照对比'"
+            ><button
+              v-for="(snap, i) in snapshots || []"
+              :key="i"
+              @click="emit('restore', snap.model)"
+            >
+              {{ snap.title }}
+            </button></template
+          >
+          <button class="primary" @click="emit('snapshot')">保存当前快照</button>
+        </aside></Teleport
+      >
     </div>
   </article>
 </template>
@@ -397,7 +416,7 @@ select {
 button[aria-pressed='true'],
 .primary {
   background: var(--brand-primary);
-  color: white;
+  color: var(--primary-foreground);
 }
 .lab-grid {
   display: grid;
@@ -464,4 +483,59 @@ li {
 }
 </style>
 
-<style scoped>.embedded{padding:10px;border:0}.embedded .lab-grid{grid-template-columns:minmax(0,1fr);margin-top:0}.embedded>.flow,.embedded>button,.embedded>p,.embedded .actions{display:none}.embedded svg{background:#fff;color:#162c3c;border:1px solid #cbd5e1;min-height:280px}.embedded svg path{stroke:#64748b}.scale{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:11px}.scale small{font-size:10px}.scale b{color:var(--brand-primary)}</style>
+<style scoped>
+.embedded {
+  padding: 10px;
+  border: 0;
+}
+.embedded .lab-grid {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 0;
+}
+.embedded > .flow,
+.embedded > button,
+.embedded > p,
+.embedded .actions {
+  display: none;
+}
+.embedded svg {
+  background: #fff;
+  color: #162c3c;
+  border: 1px solid #cbd5e1;
+  min-height: 280px;
+}
+.embedded svg path {
+  stroke: #64748b;
+}
+.scale {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  font-size: 11px;
+}
+.scale small {
+  font-size: 10px;
+}
+.scale b {
+  color: var(--brand-primary);
+}
+</style>
+
+<style scoped>
+.workspace {
+  color: var(--card-foreground);
+}
+.controls,
+.inspector {
+  background: var(--card);
+  border-color: var(--border);
+}
+button {
+  border-radius: var(--radius-md);
+}
+button[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+</style>

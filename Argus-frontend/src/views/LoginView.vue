@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import DemoGuestButton from "@/components/DemoGuestButton.vue"
+import GridPattern from '@/components/ui/GridPattern.vue'
+import SpotlightCard from '@/components/ui/SpotlightCard.vue'
+import DemoGuestButton from '@/components/DemoGuestButton.vue'
 import { ref, reactive, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
@@ -87,82 +89,116 @@ async function handleExperienceLogin() {
     <div class="login-theme-toggle">
       <ThemeToggle />
     </div>
-    <aside class="login-brand"><b>Argus 学生工作台</b><h2>让大学里的每一个问题<br>都有下一步。</h2><p>专为大学生打造的 AI 模拟实验与校园效率工作台</p><article><strong>模拟实验工作台</strong><p>7 套经典学科仿真即点即玩，AI 按需生成交互画布。</p></article><article><strong>群通知防坑闭环</strong><p>贴入通知，核对校园档案，拆清要求与行动日程。</p></article><article><strong>校园协作与面试</strong><p>小组共享资料，整理个人贡献，带着经历练习面试。</p></article><RouterLink to="/preview?module=practice">先试试免登录模拟实验 →</RouterLink></aside>
-    <section class="auth-zone"><RouterLink class="back-home" to="/">← 返回首页</RouterLink><div class="login-card">
-      <a href="/" class="login-logo">
-        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-          <defs>
-            <linearGradient id="loginPageGrad" x1="2" y1="2" x2="30" y2="30"><stop stop-color="#4A90D9"/><stop offset="1" stop-color="#5CC9C1"/></linearGradient>
-            <path id="lpPetal" d="M16 3C17.5 6 20 9 22.5 10C20 11 17.5 11.5 16 13C14.5 11.5 12 11 9.5 10C12 9 14.5 6 16 3Z" fill="url(#loginPageGrad)" opacity="0.7"/>
-          </defs>
-          <use href="#lpPetal"/>
-          <use href="#lpPetal" transform="rotate(90 16 16)"/>
-          <use href="#lpPetal" transform="rotate(180 16 16)"/>
-          <use href="#lpPetal" transform="rotate(270 16 16)"/>
-          <circle cx="16" cy="16" r="5.5" fill="url(#loginPageGrad)"/>
-        </svg>
-        <span>Argus 学生工作台</span>
-      </a>
+    <aside class="login-brand">
+      <GridPattern dots /><b>格物问津</b>
+      <h2>让大学里的每一个问题<br />都有下一步。</h2>
+      <p>专为大学生打造的 AI 模拟实验与校园效率工作台</p>
+      <SpotlightCard :interactive="false"
+        ><strong>模拟实验工作台</strong>
+        <p>7 套经典学科仿真即点即玩，AI 按需生成交互画布。</p></SpotlightCard
+      ><SpotlightCard :interactive="false"
+        ><strong>群通知防坑闭环</strong>
+        <p>贴入通知，核对校园档案，拆清要求与行动日程。</p></SpotlightCard
+      ><SpotlightCard :interactive="false"
+        ><strong>校园协作与面试</strong>
+        <p>小组共享资料，整理个人贡献，带着经历练习面试。</p></SpotlightCard
+      ><RouterLink to="/preview?module=practice">先试试免登录模拟实验 →</RouterLink>
+    </aside>
+    <section class="auth-zone">
+      <RouterLink class="back-home" to="/">← 返回首页</RouterLink>
+      <div class="login-card">
+        <a href="/" class="login-logo">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <defs>
+              <linearGradient id="loginPageGrad" x1="2" y1="2" x2="30" y2="30">
+                <stop stop-color="#4A90D9" />
+                <stop offset="1" stop-color="#5CC9C1" />
+              </linearGradient>
+              <path
+                id="lpPetal"
+                d="M16 3C17.5 6 20 9 22.5 10C20 11 17.5 11.5 16 13C14.5 11.5 12 11 9.5 10C12 9 14.5 6 16 3Z"
+                fill="url(#loginPageGrad)"
+                opacity="0.7"
+              />
+            </defs>
+            <use href="#lpPetal" />
+            <use href="#lpPetal" transform="rotate(90 16 16)" />
+            <use href="#lpPetal" transform="rotate(180 16 16)" />
+            <use href="#lpPetal" transform="rotate(270 16 16)" />
+            <circle cx="16" cy="16" r="5.5" fill="url(#loginPageGrad)" />
+          </svg>
+          <span>格物问津<small class="auth-brand-subtitle">大学生一站式工作台</small></span>
+        </a>
 
-      <h1>登录</h1>
-      <p class="subtitle">登录已有账号，或创建自己的体验空间</p>
+        <h1>登录</h1>
+        <p class="subtitle">登录已有账号，或创建自己的体验空间</p>
 
-    <form class="login-form" @submit.prevent="handleLogin">
-        <div class="input-group">
-          <label>登录标识</label>
-          <input
-            v-model="form.loginId"
-            type="text"
-            placeholder="用户名或邮箱"
-            autocomplete="username"
-          />
-        </div>
+        <form class="login-form" @submit.prevent="handleLogin">
+          <div class="input-group">
+            <label>登录标识</label>
+            <input
+              v-model="form.loginId"
+              type="text"
+              placeholder="用户名或邮箱"
+              autocomplete="username"
+            />
+          </div>
 
-        <div class="input-group">
-          <label>密码</label>
-          <input
-            ref="passwordInput"
-            v-model="form.password"
-            type="password"
-            placeholder="输入密码"
-            autocomplete="current-password"
-          />
-        </div>
+          <div class="input-group">
+            <label>密码</label>
+            <input
+              ref="passwordInput"
+              v-model="form.password"
+              type="password"
+              placeholder="输入密码"
+              autocomplete="current-password"
+            />
+          </div>
 
-        <p v-if="errorMsg" class="form-error">{{ errorMsg }}</p>
+          <p v-if="errorMsg" class="form-error">{{ errorMsg }}</p>
 
-        <button type="submit" class="btn-login" :disabled="loading">
-          <span v-if="!loading">登录</span>
-          <span v-else>登录中...</span>
+          <button type="submit" class="btn-login" :disabled="loading">
+            <span v-if="!loading">登录</span>
+            <span v-else>登录中...</span>
+          </button>
+        </form>
+
+        <button
+          type="button"
+          class="btn-experience"
+          :disabled="loading"
+          @click="openExperienceForm"
+        >
+          使用用户名自动注册 / 体验
         </button>
-      </form>
 
-      <button type="button" class="btn-experience" :disabled="loading" @click="openExperienceForm">
-        使用用户名自动注册 / 体验
-      </button>
+        <form
+          v-if="showExperience"
+          class="login-form experience-form"
+          @submit.prevent="handleExperienceLogin"
+        >
+          <div class="input-group">
+            <label>体验用户名</label>
+            <input
+              ref="experienceInput"
+              v-model="experienceForm.username"
+              type="text"
+              placeholder="输入一个用户名"
+              autocomplete="username"
+            />
+          </div>
+          <p class="experience-hint">无需注册和密码，输入用户名即可直接进入。</p>
+          <p v-if="experienceError" class="form-error">{{ experienceError }}</p>
+          <button type="submit" class="btn-login" :disabled="loading">
+            <span v-if="!loading">进入体验</span>
+            <span v-else>登录中...</span>
+          </button>
+        </form>
 
-      <form v-if="showExperience" class="login-form experience-form" @submit.prevent="handleExperienceLogin">
-        <div class="input-group">
-          <label>体验用户名</label>
-          <input
-            ref="experienceInput"
-            v-model="experienceForm.username"
-            type="text"
-            placeholder="输入一个用户名"
-            autocomplete="username"
-          />
-        </div>
-        <p class="experience-hint">无需注册和密码，输入用户名即可直接进入。</p>
-        <p v-if="experienceError" class="form-error">{{ experienceError }}</p>
-        <button type="submit" class="btn-login" :disabled="loading">
-          <span v-if="!loading">进入体验</span>
-          <span v-else>登录中...</span>
-        </button>
-      </form>
-
-      <DemoGuestButton />
-      <p class="form-footer">体验账号会自动创建，管理员账号仍需密码验证。</p>
-    </div></section>
+        <DemoGuestButton />
+        <p class="form-footer">体验账号会自动创建，管理员账号仍需密码验证。</p>
+      </div>
+    </section>
   </div>
 </template>
 
@@ -244,7 +280,9 @@ async function handleExperienceLogin() {
   font-family: inherit;
   color: var(--text-primary);
   background: var(--surface-white);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
   outline: none;
 }
 
@@ -326,8 +364,155 @@ async function handleExperienceLogin() {
   font-size: 14px;
   color: var(--text-secondary);
 }
-
 </style>
 
-<style scoped>.login-page{display:grid;grid-template-columns:52% 48%;padding:0;background:var(--page-background);align-items:stretch}.login-brand{padding:clamp(36px,6vw,90px);display:flex;flex-direction:column;justify-content:center;background:radial-gradient(ellipse at top left,#17657466,transparent 70%),linear-gradient(135deg,#102f39,#11212d);color:#fff;min-height:100vh}.login-brand>b{font-size:18px;color:#a7e2d9}.login-brand h2{font-size:clamp(28px,3vw,44px);line-height:1.4;margin:30px 0 18px}.login-brand>p{color:#d0e4e7;line-height:1.8;margin-bottom:22px}.login-brand article{padding:15px 18px;margin:7px 0;border:1px solid #ffffff30;border-radius:12px;background:#ffffff08}.login-brand article p{font-size:13px;line-height:1.7;color:#d0e4e7;margin:6px 0 0}.login-brand>a{color:#a7e2d9;margin-top:22px;font-size:14px}.auth-zone{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:90px 32px 40px;position:relative;min-width:0}.back-home{position:absolute;left:32px;top:32px;font-size:13px;color:var(--text-secondary)}.login-card{max-width:440px;padding:32px}.subtitle{line-height:1.7;text-wrap:pretty;word-break:normal}.btn-login{background:#176574!important;color:#fff!important}.btn-login:hover{background:#115560!important}.login-theme-toggle{z-index:20}.login-brand strong{color:#fff}@media(max-width:800px){.login-page{grid-template-columns:1fr}.login-brand{display:none}.auth-zone{padding:90px 16px 28px;min-height:100dvh}.login-card{padding:26px 22px}.back-home{left:20px;top:28px}.login-theme-toggle{right:16px}}
+<style scoped>
+.login-page {
+  display: grid;
+  grid-template-columns: 52% 48%;
+  padding: 0;
+  background: var(--page-background);
+  align-items: stretch;
+}
+.login-brand {
+  padding: clamp(36px, 6vw, 90px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at top left, #17657466, transparent 70%),
+    linear-gradient(135deg, #102f39, #11212d);
+  color: #fff;
+  min-height: 100vh;
+}
+.login-brand > b {
+  font-size: 20px;
+  color: var(--story-foreground);
+}
+.login-brand h2 {
+  font-size: clamp(28px, 3vw, 44px);
+  line-height: 1.4;
+  margin: 30px 0 18px;
+}
+.login-brand > p {
+  color: #d0e4e7;
+  line-height: 1.8;
+  margin-bottom: 22px;
+}
+.login-brand article {
+  padding: 15px 18px;
+  margin: 7px 0;
+  border: 1px solid #ffffff30;
+  border-radius: 12px;
+  background: #ffffff08;
+}
+.login-brand article p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #d0e4e7;
+  margin: 6px 0 0;
+}
+.login-brand > a {
+  color: #a7e2d9;
+  margin-top: 22px;
+  font-size: 14px;
+}
+.auth-zone {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 90px 32px 40px;
+  position: relative;
+  min-width: 0;
+}
+.back-home {
+  position: absolute;
+  left: 32px;
+  top: 32px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.login-card {
+  max-width: 440px;
+  padding: 32px;
+}
+.subtitle {
+  line-height: 1.7;
+  text-wrap: pretty;
+  word-break: normal;
+}
+.btn-login {
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+.btn-login:hover {
+  background: var(--primary) !important;
+}
+.login-theme-toggle {
+  z-index: 20;
+}
+.login-brand strong {
+  color: var(--story-foreground);
+}
+@media (max-width: 800px) {
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+  .login-brand {
+    display: none;
+  }
+  .auth-zone {
+    padding: 90px 16px 28px;
+    min-height: 100dvh;
+  }
+  .login-card {
+    padding: 26px 22px;
+  }
+  .back-home {
+    left: 20px;
+    top: 28px;
+  }
+  .login-theme-toggle {
+    right: 16px;
+  }
+}
 </style>
+
+<style scoped>
+.login-brand {
+  position: relative;
+  overflow: hidden;
+  background: var(--story);
+  color: var(--story-foreground);
+}
+.login-brand > *:not(svg) {
+  position: relative;
+}
+.login-brand .spotlight-card {
+  padding: 18px;
+  margin: 14px 0;
+  background: var(--story-card);
+  color: var(--story-foreground);
+  border-color: var(--story-border);
+}
+.login-brand p {
+  color: inherit;
+  opacity: 0.85;
+}
+.login-card {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.login-brand a {
+  color: var(--story-foreground);
+}
+.btn-login {
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+</style>
+
+<style scoped>.auth-brand-subtitle{display:block;font-size:10px;font-weight:400;color:var(--muted-foreground);margin-top:4px}</style>

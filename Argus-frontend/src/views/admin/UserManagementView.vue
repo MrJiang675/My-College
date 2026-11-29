@@ -1153,3 +1153,5 @@ if (typeof window !== 'undefined') {
   .detail-panel__body { padding-inline: 18px; }
 }
 </style>
+
+<style scoped>.filter-tab.is-active,.detail-action-btn--primary{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary)}.filter-tab.is-active .tab-count{background:var(--accent);color:var(--accent-foreground)}</style>

@@ -1,4 +1,4 @@
-import type {NoticeAnalysis} from '@/types/notice'
+import type { NoticeAnalysis } from '@/types/notice'
 import { demoSamples, type DemoSample, type DemoPreset } from '@/constants/demoSamples'
 import { presetMode, useDemoPresetReplay } from '@/composables/useDemoPresetReplay'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -9,14 +9,12 @@ import { streamAskQuestion } from '@/api/qa'
 import { fetchGroups, type GroupItem } from '@/api/group'
 import { useAuthStore } from '@/stores/auth'
 import { type ModuleGuideKey } from '@/constants/moduleGuides'
-import {
-  skill,
-  validModel,
-  valueAt,
-  localExperiment,
-  type Model,
-} from './models'
-export function useCollegeWorkspace(props: { moduleOverride?: string; previewMode?: boolean;projectExample?:boolean }) {
+import { skill, validModel, valueAt, localExperiment, type Model } from './models'
+export function useCollegeWorkspace(props: {
+  moduleOverride?: string
+  previewMode?: boolean
+  projectExample?: boolean
+}) {
   interface Entry {
     id: string
     project: string
@@ -47,11 +45,13 @@ export function useCollegeWorkspace(props: { moduleOverride?: string; previewMod
     learningMode?: string
     publishedAt?: string
     noticeMaterials?: import('@/utils/noticeMaterials').MaterialRequirement[]
-    noticeAnalysis?: NoticeAnalysis & {contextKey?:string}
-    projectStatus?:'ONGOING'|'DONE'
-    careerStep?:number
-    genericAdvice?:boolean
-    targetRole?:string
+    noticeAnalysis?: NoticeAnalysis & { contextKey?: string }
+    projectStatus?: 'ONGOING' | 'DONE'
+    backgroundText?: string
+    careerQuickMode?: boolean
+    careerStep?: number
+    genericAdvice?: boolean
+    targetRole?: string
     applicationDraft?: string
     requirementStatuses?: Record<string, string>
     sampleId?: string
@@ -64,7 +64,7 @@ export function useCollegeWorkspace(props: { moduleOverride?: string; previewMod
     practice: '模拟实验',
     opps: '校园机会与办事',
     career: '升学就业',
-    experience: '我的经历',
+    experience: '我的项目',
   }
 
   // Live practice now owns /practice and /practice/lab; retain old stored model/snapshots for backup compatibility.
@@ -108,7 +108,10 @@ export function useCollegeWorkspace(props: { moduleOverride?: string; previewMod
   }
   const page = ref<Page>(newPage())
   function syncPage() {
-    const key = mod.value==='project'&&route.query.groupId?'project-'+String(route.query.groupId):currentKey.value
+    const key =
+      mod.value === 'project' && route.query.groupId
+        ? 'project-' + String(route.query.groupId)
+        : currentKey.value
     page.value = state.value.pages[key] ??= newPage()
   }
   syncPage()
@@ -154,7 +157,11 @@ export function useCollegeWorkspace(props: { moduleOverride?: string; previewMod
       while (dirty) {
         dirty = false
         const payload = JSON.stringify({ revision, state: state.value })
-        if(payload.length>990000){dirty=true;status.value='工作台空间已满，请先导出备份并清理旧对话';return}
+        if (payload.length > 990000) {
+          dirty = true
+          status.value = '工作台空间已满，请先导出备份并清理旧对话'
+          return
+        }
         const { data } = await http.put('/college/workspace', payload, {
           headers: { 'Content-Type': 'application/json' },
         })
@@ -179,11 +186,11 @@ export function useCollegeWorkspace(props: { moduleOverride?: string; previewMod
     }
   }
 
-  async function saveBeforeInterview(){
-    const deadline=Date.now()+10000
-    while(saving&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,50))
+  async function saveBeforeInterview() {
+    const deadline = Date.now() + 10000
+    while (saving && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 50))
     await flush()
-    if(dirty||conflict||saving)throw Error('申请记录尚未同步，请保存成功后再进入面试')
+    if (dirty || conflict || saving) throw Error('申请记录尚未同步，请保存成功后再进入面试')
   }
   watch(
     state,
@@ -211,10 +218,10 @@ export function useCollegeWorkspace(props: { moduleOverride?: string; previewMod
     { deep: true, flush: 'sync' },
   )
 
-  watch([currentKey,()=>route.query.groupId], () => {
+  watch([currentKey, () => route.query.groupId], () => {
     editing.value = false
     warning.value = ''
-    if(mod.value==='project')entryGroup.value=Number(route.query.groupId)||undefined
+    if (mod.value === 'project') entryGroup.value = Number(route.query.groupId) || undefined
     syncPage()
   })
 
@@ -270,16 +277,35 @@ export function useCollegeWorkspace(props: { moduleOverride?: string; previewMod
     if (!home.value) assistantOpen.value = true
   }
 
-  function provideContext(event:Event){
-    const receive=(event as CustomEvent).detail.receive
-    receive({moduleCode:moduleCodes[mod.value]||'GENERAL',campusProfile:{school:state.value.school,college:state.value.dept,major:state.value.major,grade:state.value.grade},summary:JSON.stringify({material:page.value.source.slice(0,3500),model:page.value.model,entries:['career','experience','project'].includes(mod.value)?state.value.entries.slice(0,8):undefined})})
+  function provideContext(event: Event) {
+    const receive = (event as CustomEvent).detail.receive
+    receive({
+      moduleCode: moduleCodes[mod.value] || 'GENERAL',
+      campusProfile: {
+        school: state.value.school,
+        college: state.value.dept,
+        major: state.value.major,
+        grade: state.value.grade,
+      },
+      summary: JSON.stringify({
+        material: page.value.source.slice(0, 3500),
+        model: page.value.model,
+        entries: ['career', 'experience', 'project'].includes(mod.value)
+          ? state.value.entries.slice(0, 8)
+          : undefined,
+      }),
+    })
   }
   onMounted(async () => {
-    window.addEventListener('argus:request-context',provideContext)
+    window.addEventListener('argus:request-context', provideContext)
     window.addEventListener('beforeunload', leave)
     window.addEventListener('argus:open-context-assistant', openContextAssistant)
     await loadWorkspace()
-    if(props.projectExample&&mod.value==='project'&&!page.value.source){page.value.source='【内置协作示例，需替换本人事实】项目：校园出行调查。组长小林统筹进度，队友小陈负责问卷与展示，我负责数据清洗与异常记录。团队形成两个院系的调研报告，尚未公开发表；本人证明位置待补充。';page.value.sourceName='协作进展（内置示例）'}
+    if (props.projectExample && mod.value === 'project' && !page.value.source) {
+      page.value.source =
+        '【内置协作示例，需替换本人事实】项目：校园出行调查。组长小林统筹进度，队友小陈负责问卷与展示，我负责数据清洗与异常记录。团队形成两个院系的调研报告，尚未公开发表；本人证明位置待补充。'
+      page.value.sourceName = '协作进展（内置示例）'
+    }
     if (home.value && localStorage.getItem(OVERVIEW_STORAGE_KEY) !== '1') overviewOpen.value = true
   })
 
@@ -288,21 +314,29 @@ export function useCollegeWorkspace(props: { moduleOverride?: string; previewMod
     controller.abort()
     clearTimeout(timer)
     void flush()
-    window.removeEventListener('argus:request-context',provideContext)
+    window.removeEventListener('argus:request-context', provideContext)
     window.removeEventListener('beforeunload', leave)
     window.removeEventListener('argus:open-context-assistant', openContextAssistant)
   })
 
   function loadInterviewExample() {
- page.value.source='受访学生甲说：“这周我等班车比上周久。”受访学生乙说：“我今天等了约五分钟。”'
- page.value.sourceName='采访核实内置示例'
- page.value.model=undefined
- page.value.checks=[
-  {quote:'这周我等班车比上周久。',claim:'一名受访学生表示本周个人候车时间增加。',verdict:'表述保留个人范围，可核对原句。'},
-  {quote:'我今天等了约五分钟。',claim:'全校候车时间普遍延长。',verdict:'需补充多时段班次记录和更广泛的调查。'}
- ]
-}
-function removeMaterial() {
+    page.value.source = '受访学生甲说：“这周我等班车比上周久。”受访学生乙说：“我今天等了约五分钟。”'
+    page.value.sourceName = '采访核实内置示例'
+    page.value.model = undefined
+    page.value.checks = [
+      {
+        quote: '这周我等班车比上周久。',
+        claim: '一名受访学生表示本周个人候车时间增加。',
+        verdict: '表述保留个人范围，可核对原句。',
+      },
+      {
+        quote: '我今天等了约五分钟。',
+        claim: '全校候车时间普遍延长。',
+        verdict: '需补充多时段班次记录和更广泛的调查。',
+      },
+    ]
+  }
+  function removeMaterial() {
     page.value.source = ''
     page.value.sourceName = ''
     warning.value = ''
@@ -371,23 +405,43 @@ function removeMaterial() {
     }
   }
   async function extractProjectDraft() {
-    const text=page.value.source.trim()||page.value.draft.trim()
-    if(!text){warning.value='请先粘贴群聊汇报或进展记录。';return}
-    if(busy.value)return
-    busy.value=true;warning.value=''
-    const targetPage=page.value
+    const text = page.value.source.trim() || page.value.draft.trim()
+    if (!text) {
+      warning.value = '请先粘贴群聊汇报或进展记录。'
+      return
+    }
+    if (busy.value) return
+    busy.value = true
+    warning.value = ''
+    const targetPage = page.value
     try {
-      const {data}=await http.post('/college/project',{question:'整理项目草稿，严格区分团队成果与原文明确属于我的个人贡献；身份不明时请明确指出。',source:text.slice(0,16000),current:null,moduleCode:'GROUP_PROJECTS'},{timeout:45000})
-      const result=data.data
-      if(closed||page.value!==targetPage)return
+      const { data } = await http.post(
+        '/college/project',
+        {
+          question:
+            '整理项目草稿，严格区分团队成果与原文明确属于我的个人贡献；身份不明时请明确指出。',
+          source: text.slice(0, 16000),
+          current: null,
+          moduleCode: 'GROUP_PROJECTS',
+        },
+        { timeout: 45000 },
+      )
+      const result = data.data
+      if (closed || page.value !== targetPage) return
       collect('')
-      project.value=result.projectName||'待确认项目'
-      contribution.value=result.personalContribution||''
-      team.value=result.teamOutcome||''
-      evidence.value=result.evidenceLocation||''
-      entryGroup.value=Number(route.query.groupId)||undefined
-      warning.value=contribution.value?'请核对本人负责部分、团队成果与证明位置后再收录。':'原文未明确“我”的身份或个人贡献，请补充本人负责内容后收录。'
-    }catch(error){warning.value=extractApiError(error)}finally{busy.value=false}
+      project.value = result.projectName || '待确认项目'
+      contribution.value = result.personalContribution || ''
+      team.value = result.teamOutcome || ''
+      evidence.value = result.evidenceLocation || ''
+      entryGroup.value = Number(route.query.groupId) || undefined
+      warning.value = contribution.value
+        ? '请核对本人负责部分、团队成果与证明位置后再收录。'
+        : '原文未明确“我”的身份或个人贡献，请补充本人负责内容后收录。'
+    } catch (error) {
+      warning.value = extractApiError(error)
+    } finally {
+      busy.value = false
+    }
   }
   function archive() {
     if (!project.value.trim() || !contribution.value.trim()) return
@@ -444,13 +498,29 @@ function removeMaterial() {
   }
   async function send() {
     const currentPage = page.value
-    const question = currentPage.draft.trim() || (mod.value==='opps'&&currentPage.source.trim()?'请核对这份通知的资格、缺失文件、问老师话术、时间与材料。':'')
+    const question =
+      currentPage.draft.trim() ||
+      (mod.value === 'opps' && currentPage.source.trim()
+        ? '请核对这份通知的资格、缺失文件、问老师话术、时间与材料。'
+        : '')
     const module = mod.value
     if (!question || busy.value) return
     warning.value = ''
     busy.value = true
     state.value.last = module
-    const noticeContextKey=module==='opps'?JSON.stringify([currentPage.source,{school:state.value.school,college:state.value.dept,major:state.value.major,grade:state.value.grade},adaptProfile.value]):undefined
+    const noticeContextKey =
+      module === 'opps'
+        ? JSON.stringify([
+            currentPage.source,
+            {
+              school: state.value.school,
+              college: state.value.dept,
+              major: state.value.major,
+              grade: state.value.grade,
+            },
+            adaptProfile.value,
+          ])
+        : undefined
     const turn: Turn = { q: question, a: '', citations: [] }
     const preset = matchingPreset(currentPage, question)
     const requestController = new AbortController()
@@ -471,15 +541,18 @@ function removeMaterial() {
         }
       } else if (
         ['practice', 'opps'].includes(module) ||
-        (module === 'learn' && !currentPage.group && currentPage.source.trim())
+        (module === 'learn' && !currentPage.group) ||
+        (module === 'career' && currentPage.careerQuickMode)
       ) {
-        const kind = module === 'practice' ? 'practice' : module === 'opps' ? 'notice' : 'reading'
-        const current = module === 'practice' ? currentPage.model : currentPage.turns.at(-1)?.q
+        const kind = module === 'practice' ? 'practice' : module === 'opps' ? 'notice' : module === 'career' ? 'career' : 'reading'
+        const current = module === 'practice' ? currentPage.model : module === 'career' ? currentPage.targetRole : currentPage.turns.at(-1)?.q
+        const background = module === 'career' ? [(currentPage.backgroundText || ''), ...state.value.entries.filter(e => currentPage.selected?.includes(e.id)).map(e => `${e.project}：${e.text}；证明位置：${e.source || '待补充'}`)].join('\n\n') : currentPage.source
+        if (background.length > 16000) throw Error('背景与经历总计超过16000字，请精简或减少勾选后重试')
         const { data } = await http.post(
           '/college/' + kind,
           {
             question,
-            source: currentPage.source,
+            source: background,
             current: current ?? null,
             moduleCode: moduleCodes[module],
             campusProfile: {
@@ -505,7 +578,9 @@ function removeMaterial() {
             currentPage.previous = currentPage.model
             currentPage.model = action.model
             await nextTick()
-            document.getElementById('experiment-workspace')?.scrollIntoView({behavior:'smooth',block:'start'})
+            document
+              .getElementById('experiment-workspace')
+              ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
             currentPage.checks = []
           } else if (action.model) {
             throw Error('参数未通过校验，请核实单位。')
@@ -523,18 +598,24 @@ function removeMaterial() {
             if (currentPage.checks?.length) currentPage.model = undefined
           }
         } else {
-          if(module==='opps')currentPage.noticeAnalysis={...action,contextKey:noticeContextKey}
+          if (module === 'opps')
+            currentPage.noticeAnalysis = { ...action, contextKey: noticeContextKey }
           const quotes: string[] = Array.isArray(action.quotes)
             ? action.quotes.filter(
                 (item: unknown) =>
-                  typeof item === 'string' && item.trim() && (currentPage.source+(module==='opps'?action.officialEvidence||'':'')).includes(item),
+                  typeof item === 'string' &&
+                  item.trim() &&
+                  (
+                    background + (module === 'opps' ? action.officialEvidence || '' : '')
+                  ).includes(item),
               )
             : []
           turn.citations = quotes.map(
-            (quote) => (currentPage.sourceName || '当前材料') + ' · ' + quote,
+            (quote) => (module === 'career' ? '个人背景（自述未核验）' : currentPage.sourceName || '当前材料') + ' · ' + quote,
           )
-          if (!turn.citations.length && module === 'learn')
+          if (!turn.citations.length && module === 'learn' && currentPage.source.trim().length >= 30)
             turn.a = '这份讲义中没有找到可核对的原句。'
+          if(module==='learn' && currentPage.source.trim().length<30 && !turn.a.includes('以上为通用知识讲解'))turn.a += '\n\n以上为通用知识讲解；上传你的课程讲义后可切换为逐句原文核对模式。'
         }
       } else if (module === 'learn' && currentPage.group) {
         if (question.length > 2000) throw Error('知识库单次问题最多 2000 字，请缩短问题后重试。')
@@ -726,7 +807,7 @@ function removeMaterial() {
     })
   }
   return {
-loadInterviewExample,
+    loadInterviewExample,
     resetDemoWorkspace,
     names,
     route,

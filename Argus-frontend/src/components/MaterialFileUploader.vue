@@ -101,7 +101,7 @@ defineExpose({ open: () => input.value?.click(), paste })
       <span aria-hidden="true">↥</span>
       <div>
         <strong>点击选择文件或拖拽到这里</strong
-        ><small>Ctrl+V 粘贴截图 · PDF / DOCX / TXT / MD / 图片</small>
+        ><small><kbd class="ui-kbd">Ctrl+V</kbd> 粘贴截图 · PDF / DOCX / TXT / MD / 图片</small>
       </div>
     </div>
     <button type="button" :disabled="busy || props.disabled" @click="input?.click()">
@@ -114,7 +114,10 @@ defineExpose({ open: () => input.value?.click(), paste })
       accept=".png,.jpg,.jpeg,.webp,.pdf,.docx,.txt,.md"
       @change="choose"
     />
-    <small v-if="!compact">支持图片 / PDF / DOCX / TXT / MD；点击此区域后可 Ctrl+V 粘贴截图</small>
+    <small v-if="!compact"
+      >支持图片 / PDF / DOCX / TXT / MD；点击此区域后可
+      <kbd class="ui-kbd">Ctrl+V</kbd> 粘贴截图</small
+    >
     <div v-if="compact" class="upload-scenes">
       <small>PPT转PDF</small><small>课堂笔记</small><small>错题截图</small>
     </div>

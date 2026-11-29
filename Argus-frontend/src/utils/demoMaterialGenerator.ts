@@ -1,12 +1,16 @@
 import { makeZip } from './zipPackager.ts'
 /** Real file containers, clearly marked as examples; never substitute for student evidence. */
 export function demoPdf() {
-  const stream = 'BT /F1 16 Tf 50 750 Td (ARGUS DEMO - replace with your own evidence) Tj ET'
+  const text = '格物问津 · 示例材料，请替换为本人真实证明'
+  const hex = Array.from(text)
+    .map((c) => c.charCodeAt(0).toString(16).padStart(4, '0'))
+    .join('')
+  const stream = `BT /F1 16 Tf 50 750 Td <${hex}> Tj ET`
   const objects = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
     '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    '<< /Type /Font /Subtype /Type0 /BaseFont /STSong-Light /Encoding /UniGB-UCS2-H /DescendantFonts [<< /Type /Font /Subtype /CIDFontType0 /BaseFont /STSong-Light /CIDSystemInfo << /Registry (Adobe) /Ordering (GB1) /Supplement 4 >> >>] >>',
     `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
   ]
   let out = '%PDF-1.4\n'
@@ -45,7 +49,7 @@ export async function demoXlsx() {
       },
       {
         name: 'xl/worksheets/sheet1.xml',
-        data: '<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>ARGUS DEMO - replace with personal data</t></is></c></row></sheetData></worksheet>',
+        data: '<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>格物问津 示例 - replace with personal data</t></is></c></row></sheetData></worksheet>',
       },
     ],
     true,
@@ -61,8 +65,8 @@ export async function demoFile(extension: string, name: string) {
         : new Blob(
             [
               ext === 'csv'
-                ? 'name,status\nARGUS DEMO,replace\n'
-                : 'ARGUS DEMO - replace with your own evidence',
+                ? 'name,status\n格物问津 示例,replace\n'
+                : '格物问津 示例 - replace with your own evidence',
             ],
             { type: ext === 'csv' ? 'text/csv' : 'text/plain' },
           )

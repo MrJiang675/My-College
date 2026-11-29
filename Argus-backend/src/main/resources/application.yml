@@ -1,4 +1,7 @@
 spring:
+  mvc:
+    async:
+      request-timeout: ${ARGUS_MVC_ASYNC_TIMEOUT:210s}
   ai:
     model:
       chat: openai
@@ -70,9 +73,14 @@ argus:
     model: ${DEEPSEEK_CHAT_MODEL:deepseek-flash}
     vision-model: ${DEEPSEEK_VISION_MODEL:deepseek-flash}
     simulation-model: ${DEEPSEEK_SIMULATION_MODEL:deepseek-flash}
+    # 当前官方快速/深度模型；旧版兼容端点可分别覆盖为 deepseek-chat / deepseek-reasoner。
+    simulation-deep-model: ${DEEPSEEK_SIMULATION_DEEP_MODEL:deepseek-v4-pro}
+    simulation-thinking-parameters-enabled: ${DEEPSEEK_SIMULATION_THINKING_PARAMETERS_ENABLED:true}
+    # 自定义中转模型只有确认支持图片时才开启；官方 V4 模型自动识别。
+    simulation-image-input-enabled: ${DEEPSEEK_SIMULATION_IMAGE_INPUT_ENABLED:false}
     simulation-thinking-level: ${DEEPSEEK_SIMULATION_THINKING_LEVEL:low}
     connect-timeout-seconds: ${DEEPSEEK_CONNECT_TIMEOUT_SECONDS:10}
-    read-timeout-seconds: ${DEEPSEEK_READ_TIMEOUT_SECONDS:90}
+    read-timeout-seconds: ${DEEPSEEK_READ_TIMEOUT_SECONDS:150}
     simulation-max-tokens: ${DEEPSEEK_SIMULATION_MAX_TOKENS:8192}
     simulation-max-concurrent: ${DEEPSEEK_SIMULATION_MAX_CONCURRENT:3}
   rag:

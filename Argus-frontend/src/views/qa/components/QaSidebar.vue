@@ -41,13 +41,20 @@ function formatRelative(ts: number): string {
     <!-- Brand mark -->
     <div class="qa-sidebar__brand">
       <div class="qa-sidebar__brand-mark">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <path d="M12 3L4 7v5c0 5 3.5 9 8 10 4.5-1 8-5 8-10V7l-8-4z" />
           <path d="M9 12l2 2 4-4" />
         </svg>
       </div>
       <div class="qa-sidebar__brand-text">
-        <span class="qa-sidebar__brand-eyebrow">Argus 学习空间</span>
+        <span class="qa-sidebar__brand-eyebrow">格物问津 学习空间</span>
         <span class="qa-sidebar__brand-title">课程知识库</span>
       </div>
     </div>
@@ -59,7 +66,17 @@ function formatRelative(ts: number): string {
         <span class="qa-sidebar__label-dot" />
       </label>
       <div class="qa-sidebar__picker">
-        <svg class="qa-sidebar__picker-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          class="qa-sidebar__picker-icon"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <ellipse cx="12" cy="5" rx="9" ry="3" />
           <path d="M3 5v7c0 1.7 4 3 9 3s9-1.3 9-3V5" />
           <path d="M3 12v7c0 1.7 4 3 9 3s9-1.3 9-3v-7" />
@@ -75,7 +92,16 @@ function formatRelative(ts: number): string {
 
     <!-- New chat button -->
     <button class="qa-sidebar__new-chat" type="button" @click="emit('new-chat')">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <svg
+        width="15"
+        height="15"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
         <line x1="12" y1="5" x2="12" y2="19" />
         <line x1="5" y1="12" x2="19" y2="12" />
       </svg>
@@ -89,11 +115,12 @@ function formatRelative(ts: number): string {
         <span class="qa-sidebar__history-count">{{ sessions.length }}</span>
       </div>
 
-      <div v-if="historyLoading" class="qa-sidebar__history-state">
-        正在同步历史...
-      </div>
+      <div v-if="historyLoading" class="qa-sidebar__history-state">正在同步历史...</div>
 
-      <div v-else-if="historyError" class="qa-sidebar__history-state qa-sidebar__history-state--error">
+      <div
+        v-else-if="historyError"
+        class="qa-sidebar__history-state qa-sidebar__history-state--error"
+      >
         {{ historyError }}
       </div>
 
@@ -123,7 +150,16 @@ function formatRelative(ts: number): string {
               type="button"
               @click.stop="emit('delete-session', s.id)"
             >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
                 <polyline points="3 6 5 6 21 6" />
                 <path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6" />
               </svg>
@@ -576,7 +612,11 @@ function formatRelative(ts: number): string {
 }
 
 @media (max-width: 640px) {
-  .qa-sidebar { padding: 14px 16px; }
-  .qa-sidebar__item-del { opacity: 1; }
+  .qa-sidebar {
+    padding: 14px 16px;
+  }
+  .qa-sidebar__item-del {
+    opacity: 1;
+  }
 }
 </style>

@@ -18,7 +18,11 @@ function select(value: string) {
       </button>
       <button :aria-pressed="mode === 'assistant'" @click="select('assistant')">AI 对话助手</button>
     </nav>
-    <KeepAlive><component :key="mode+String(route.query.groupId||'')" :is="mode === 'knowledge' ? QaView : AssistantView" /></KeepAlive>
+    <KeepAlive
+      ><component
+        :key="mode + String(route.query.groupId || '')"
+        :is="mode === 'knowledge' ? QaView : AssistantView"
+    /></KeepAlive>
   </section>
 </template>
 <style scoped>
@@ -39,5 +43,19 @@ function select(value: string) {
 .mode-tabs button[aria-pressed='true'] {
   background: var(--accent-soft);
   color: var(--accent-primary);
+}
+</style>
+
+<style scoped>
+main {
+  color: var(--foreground);
+}
+:deep(.qa-composer__shell),
+:deep(.acx__shell) {
+  background: var(--card);
+  border-color: var(--input);
+}
+:deep(.conversation-body) {
+  mask-image: linear-gradient(transparent, #000 12px, #000 calc(100% - 12px), transparent);
 }
 </style>

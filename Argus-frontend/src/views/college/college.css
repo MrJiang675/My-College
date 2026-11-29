@@ -1359,3 +1359,72 @@
   background: var(--status-processing);
   color: var(--surface-white);
 }
+
+.college .btn-primary,
+.college .primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.college .panel {
+  border-color: var(--border);
+  background: var(--card);
+  color: var(--card-foreground);
+  border-radius: var(--radius-xl);
+}
+
+.college .learning-sync {
+  position: static;
+  box-shadow: none;
+  padding: 5px 8px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  border: 0;
+  max-width: 240px;
+}
+.overview-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0 24px;
+}
+.overview-metrics > div {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.overview-metrics small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted-foreground);
+  margin-bottom: 10px;
+}
+.overview-metrics span {
+  font-size: 28px;
+  font-weight: 650;
+}
+.task-grid .task-card {
+  height: 100%;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+}
+.college .btn-primary,
+.college .composer-actions .btn-primary,
+.learning-modes button[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+@media (max-width: 540px) {
+  .overview-metrics {
+    gap: 6px;
+  }
+  .overview-metrics > div {
+    padding: 12px 8px;
+  }
+  .overview-metrics span {
+    font-size: 22px;
+  }
+}

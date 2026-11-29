@@ -50,3 +50,31 @@ const tags = computed(() => new Set(props.entries.flatMap((e) => e.tags || [])).
   </section>
 </template>
 <style scoped src="../college.css"></style>
+
+<style scoped>
+section,
+article {
+  border-color: var(--border);
+}
+.panel,
+.demo-workspace {
+  background: var(--card);
+  color: var(--card-foreground);
+  border-radius: var(--radius-xl);
+}
+:deep(.el-tabs__item) {
+  font-size: 13px;
+}
+:deep(.el-dialog__body) {
+  padding: 22px;
+}
+:deep(.el-form-item) {
+  margin-bottom: 20px;
+}
+:deep(.el-tag) {
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  border-color: var(--border);
+}
+</style>

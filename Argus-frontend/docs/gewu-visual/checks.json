@@ -1,0 +1,534 @@
+{
+  "checks": [
+    {
+      "path": "/",
+      "width": 1440,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/",
+      "width": 1440,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/login",
+      "width": 1440,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/login",
+      "width": 1440,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/preview?module=learn",
+      "width": 1440,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/preview?module=learn",
+      "width": 1440,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/preview?module=practice",
+      "width": 1440,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/preview?module=practice",
+      "width": 1440,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/preview?module=opps",
+      "width": 1440,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/preview?module=opps",
+      "width": 1440,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/preview?module=career",
+      "width": 1440,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/preview?module=career",
+      "width": 1440,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/preview?module=experience",
+      "width": 1440,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/preview?module=experience",
+      "width": 1440,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/preview/practice/lab?modelId=rc",
+      "width": 1440,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/preview/practice/lab?modelId=rc",
+      "width": 1440,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/missing-gewu-page",
+      "width": 1440,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/missing-gewu-page",
+      "width": 1440,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/",
+      "width": 390,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/",
+      "width": 390,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/login",
+      "width": 390,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/login",
+      "width": 390,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/preview?module=learn",
+      "width": 390,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/preview?module=learn",
+      "width": 390,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/preview?module=practice",
+      "width": 390,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/preview?module=practice",
+      "width": 390,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/preview?module=opps",
+      "width": 390,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/preview?module=opps",
+      "width": 390,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/preview?module=career",
+      "width": 390,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/preview?module=career",
+      "width": 390,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/preview?module=experience",
+      "width": 390,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/preview?module=experience",
+      "width": 390,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/preview/practice/lab?modelId=rc",
+      "width": 390,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/preview/practice/lab?modelId=rc",
+      "width": 390,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/missing-gewu-page",
+      "width": 390,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/missing-gewu-page",
+      "width": 390,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/college",
+      "width": 1440,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/college",
+      "width": 1440,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/college/learn",
+      "width": 1440,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/college/learn",
+      "width": 1440,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/college/practice",
+      "width": 1440,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/college/practice",
+      "width": 1440,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/college/opps",
+      "width": 1440,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/college/opps",
+      "width": 1440,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/college/career",
+      "width": 1440,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/college/career",
+      "width": 1440,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/college/mock-interview",
+      "width": 1440,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/college/mock-interview",
+      "width": 1440,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/groups",
+      "width": 1440,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/groups",
+      "width": 1440,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/documents",
+      "width": 1440,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/documents",
+      "width": 1440,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/intelligent?mode=knowledge",
+      "width": 1440,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/intelligent?mode=knowledge",
+      "width": 1440,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/intelligent?mode=assistant",
+      "width": 1440,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/intelligent?mode=assistant",
+      "width": 1440,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/settings",
+      "width": 1440,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/settings",
+      "width": 1440,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/college",
+      "width": 390,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/college",
+      "width": 390,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/college/learn",
+      "width": 390,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/college/learn",
+      "width": 390,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/college/practice",
+      "width": 390,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/college/practice",
+      "width": 390,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/college/opps",
+      "width": 390,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/college/opps",
+      "width": 390,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/college/career",
+      "width": 390,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/college/career",
+      "width": 390,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/college/mock-interview",
+      "width": 390,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/college/mock-interview",
+      "width": 390,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/groups",
+      "width": 390,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/groups",
+      "width": 390,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/documents",
+      "width": 390,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/documents",
+      "width": 390,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/intelligent?mode=knowledge",
+      "width": 390,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/intelligent?mode=knowledge",
+      "width": 390,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/intelligent?mode=assistant",
+      "width": 390,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/intelligent?mode=assistant",
+      "width": 390,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/settings",
+      "width": 390,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/settings",
+      "width": 390,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/admin/users",
+      "width": 1440,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/admin/users",
+      "width": 1440,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/admin/metrics",
+      "width": 1440,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/admin/metrics",
+      "width": 1440,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/admin/users",
+      "width": 390,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/admin/users",
+      "width": 390,
+      "theme": "深色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/admin/metrics",
+      "width": 390,
+      "theme": "浅色",
+      "result": "PASS"
+    },
+    {
+      "path": "/app/admin/metrics",
+      "width": 390,
+      "theme": "深色",
+      "result": "PASS"
+    }
+  ],
+  "contrast_findings": [],
+  "runtime_errors": []
+}

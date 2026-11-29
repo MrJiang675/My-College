@@ -33,7 +33,7 @@ useTheme()
 <style>
 .deployment-notice {
   position: fixed;
-  bottom: 16px;
+  bottom: 72px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 200;

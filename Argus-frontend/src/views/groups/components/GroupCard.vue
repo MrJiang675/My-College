@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SpotlightCard from '@/components/ui/SpotlightCard.vue'
 defineProps<{
   title: string
   description?: string
@@ -14,23 +15,23 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <article 
-    class="glass-card" 
+  <SpotlightCard
+    class="glass-card"
     :class="tagType ? `glass-card-${tagType}` : ''"
     @click="emit('click')"
   >
     <div class="glass-card-glow"></div>
-    
+
     <div class="glass-header">
       <h3 class="glass-title">{{ title }}</h3>
       <div v-if="tagText" class="glass-tag">{{ tagText }}</div>
     </div>
-    
+
     <p v-if="description" class="glass-desc">{{ description }}</p>
     <p v-else class="glass-desc text-muted">暂无描述</p>
-    
+
     <slot name="meta"></slot>
-    
+
     <div class="glass-footer" v-if="code || time || $slots.actions">
       <div class="glass-footer-info">
         <span v-if="code" class="glass-code">组织 ID：{{ code }}</span>
@@ -40,7 +41,7 @@ const emit = defineEmits<{
         <slot name="actions"></slot>
       </div>
     </div>
-  </article>
+  </SpotlightCard>
 </template>
 
 <style scoped>
@@ -201,7 +202,8 @@ const emit = defineEmits<{
   gap: 6px;
 }
 
-.glass-code, .glass-time {
+.glass-code,
+.glass-time {
   font-size: 0.8rem;
   color: var(--text-muted);
   overflow-wrap: anywhere;
@@ -214,6 +216,46 @@ const emit = defineEmits<{
 }
 
 @media (max-width: 640px) {
-  .glass-card { padding: 26px 20px; }
+  .glass-card {
+    padding: 26px 20px;
+  }
+}
+</style>
+
+<style scoped>
+.glass-card {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  box-shadow: var(--shadow-xs);
+  backdrop-filter: none;
+}
+.glass-card-glow {
+  display: none;
+}
+.glass-title {
+  color: var(--card-foreground);
+  font-size: 18px;
+}
+.glass-desc,
+.glass-code,
+.glass-time {
+  color: var(--muted-foreground);
+}
+.glass-tag {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 11px;
+}
+.glass-footer {
+  border-color: var(--border);
+}
+.glass-card:hover {
+  border-color: var(--input);
+  transform: none;
 }
 </style>

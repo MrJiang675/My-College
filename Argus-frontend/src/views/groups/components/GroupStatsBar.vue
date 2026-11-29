@@ -24,8 +24,15 @@ const emit = defineEmits<{
       <div class="stats-card__top">
         <span class="stats-bar__label">我拥有的组</span>
         <div class="stats-icon stats-icon--blue">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm1 16h18"/>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm1 16h18" />
           </svg>
         </div>
       </div>
@@ -44,11 +51,18 @@ const emit = defineEmits<{
       <div class="stats-card__top">
         <span class="stats-bar__label">我加入的组</span>
         <div class="stats-icon stats-icon--green">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-            <circle cx="9" cy="7" r="4"/>
-            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
           </svg>
         </div>
       </div>
@@ -70,9 +84,18 @@ const emit = defineEmits<{
           <span v-if="invitationCount > 0" class="stats-bar__dot"></span>
         </span>
         <div class="stats-icon stats-icon--amber">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/>
-            <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+            <path
+              d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
+            />
           </svg>
         </div>
       </div>
@@ -91,9 +114,16 @@ const emit = defineEmits<{
       <div class="stats-card__top">
         <span class="stats-bar__label">我的申请</span>
         <div class="stats-icon stats-icon--purple">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="22" y1="2" x2="11" y2="13"/>
-            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <line x1="22" y1="2" x2="11" y2="13" />
+            <polygon points="22 2 15 22 11 13 2 9 22 2" />
           </svg>
         </div>
       </div>
@@ -122,14 +152,14 @@ const emit = defineEmits<{
   text-align: left;
   cursor: pointer;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
   font-family: inherit;
   outline: none;
 }
 
 .stats-bar__card:hover {
   border-color: rgba(74, 144, 217, 0.3);
-  box-shadow: 0 10px 24px rgba(0,0,0,0.06);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
   transform: translateY(-2px);
 }
 
@@ -168,10 +198,22 @@ const emit = defineEmits<{
   height: 20px;
 }
 
-.stats-icon--blue { background: var(--surface-accent); color: var(--brand-primary); }
-.stats-icon--green { background: var(--surface-accent); color: var(--brand-primary); }
-.stats-icon--amber { background: var(--surface-accent); color: var(--brand-primary); }
-.stats-icon--purple { background: var(--surface-accent); color: var(--brand-primary); }
+.stats-icon--blue {
+  background: var(--surface-accent);
+  color: var(--brand-primary);
+}
+.stats-icon--green {
+  background: var(--surface-accent);
+  color: var(--brand-primary);
+}
+.stats-icon--amber {
+  background: var(--surface-accent);
+  color: var(--brand-primary);
+}
+.stats-icon--purple {
+  background: var(--surface-accent);
+  color: var(--brand-primary);
+}
 
 .stats-card__bottom {
   display: flex;
@@ -197,14 +239,47 @@ const emit = defineEmits<{
 }
 
 @keyframes pulse-ring {
-  0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
-  70% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+  0% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(245, 158, 11, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+  }
 }
 
 @media (max-width: 900px) {
   .stats-bar {
     grid-template-columns: repeat(2, 1fr);
   }
+}
+</style>
+
+<style scoped>
+.stats-bar__card {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: none;
+  padding: 18px;
+}
+.stats-bar__card.is-active {
+  background: var(--accent);
+  border-color: var(--primary);
+  color: var(--accent-foreground);
+}
+.stats-bar__num {
+  color: var(--card-foreground);
+  font-size: 28px;
+}
+.stats-bar__label {
+  color: var(--muted-foreground);
+}
+.stats-icon {
+  background: var(--muted);
+  color: var(--primary);
 }
 </style>

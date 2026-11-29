@@ -77,7 +77,9 @@ const isRequestsLoading = ref(false)
 
 const currentUserLabel = computed(() => authStore.currentUser?.displayName ?? '用户')
 const currentUserIdLabel = computed(() => authStore.currentUser?.userId?.toString() ?? '--')
-const totalRequestCount = computed(() => myJoinRequests.value.length + mySentInvitations.value.length)
+const totalRequestCount = computed(
+  () => myJoinRequests.value.length + mySentInvitations.value.length,
+)
 
 function computeDefaultTab() {
   if (pendingInvitations.value.length > 0) return 'invitations'
@@ -88,7 +90,9 @@ function computeDefaultTab() {
 // ── Lifecycle ──
 watch(
   () => authStore.currentUser?.userId,
-  () => { void loadInitialData() },
+  () => {
+    void loadInitialData()
+  },
   { immediate: true },
 )
 
@@ -96,7 +100,11 @@ async function loadInitialData() {
   isInitialLoading.value = true
   error.value = ''
   try {
-    const [result, requests, sent] = await Promise.all([fetchGroups(), fetchMyJoinRequests(), fetchMySentInvitations()])
+    const [result, requests, sent] = await Promise.all([
+      fetchGroups(),
+      fetchMyJoinRequests(),
+      fetchMySentInvitations(),
+    ])
     appStore.applyGroupQueryResult(result)
     myJoinRequests.value = requests
     mySentInvitations.value = sent
@@ -110,7 +118,11 @@ async function loadInitialData() {
 
 async function refreshWorkspace() {
   try {
-    const [result, requests, sent] = await Promise.all([fetchGroups(), fetchMyJoinRequests(), fetchMySentInvitations()])
+    const [result, requests, sent] = await Promise.all([
+      fetchGroups(),
+      fetchMyJoinRequests(),
+      fetchMySentInvitations(),
+    ])
     appStore.applyGroupQueryResult(result)
     myJoinRequests.value = requests
     mySentInvitations.value = sent
@@ -199,9 +211,10 @@ async function handleSubmitJoinRequest(groupCode: string) {
 
 // ── Manage group ──
 async function openManageModal(groupId: number, mode: 'owner' | 'member') {
-  const group = mode === 'owner'
-    ? ownedGroups.value.find((g) => g.groupId === groupId)
-    : joinedGroups.value.find((g) => g.groupId === groupId)
+  const group =
+    mode === 'owner'
+      ? ownedGroups.value.find((g) => g.groupId === groupId)
+      : joinedGroups.value.find((g) => g.groupId === groupId)
   if (!group) return
 
   focusedGroup.value = group
@@ -338,12 +351,19 @@ async function handleLeaveGroup(groupId: number) {
     actionIds.leaving.delete(groupId)
   }
 }
-defineExpose({openCreate:()=>showCreateModal.value=true,openJoin:()=>showJoinModal.value=true,openManage:openManageModal,reload:loadInitialData})
+defineExpose({
+  openCreate: () => (showCreateModal.value = true),
+  openJoin: () => (showJoinModal.value = true),
+  openManage: openManageModal,
+  reload: loadInitialData,
+})
 </script>
 
 <template>
   <div class="groups-page">
-<p class="learning-permission-note">上传资料仅限个人学习与获授权的课程小组内部检索使用，请勿公开传播受版权保护的教材与课件。</p>
+    <p class="learning-permission-note">
+      上传资料仅限个人学习与获授权的课程小组内部检索使用，请勿公开传播受版权保护的教材与课件。
+    </p>
     <!-- Guide header -->
     <ModuleGuideHeader guide-key="groups" eyebrow="课程与项目协作">
       <template #actions>
@@ -428,15 +448,36 @@ defineExpose({openCreate:()=>showCreateModal.value=true,openJoin:()=>showJoinMod
 
         <!-- Toolbar Actions -->
         <div class="groups-toolbar">
-          <button class="modern-action-btn modern-action-btn--primary" @click="showCreateModal = true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <button
+            class="modern-action-btn modern-action-btn--primary"
+            @click="showCreateModal = true"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
             </svg>
             创建小组
           </button>
           <button class="modern-action-btn" @click="showJoinModal = true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"
+              />
             </svg>
             加入小组
           </button>
@@ -498,7 +539,11 @@ defineExpose({openCreate:()=>showCreateModal.value=true,openJoin:()=>showJoinMod
       @approve-request="handleApproveRequest"
       @reject-request="handleRejectRequest"
       @invite-member="handleInviteMember"
-      @leave-group="() => { if (focusedGroup) handleLeaveGroup(focusedGroup.groupId) }"
+      @leave-group="
+        () => {
+          if (focusedGroup) handleLeaveGroup(focusedGroup.groupId)
+        }
+      "
     />
   </div>
 </template>
@@ -587,7 +632,9 @@ defineExpose({openCreate:()=>showCreateModal.value=true,openJoin:()=>showJoinMod
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Identity */
@@ -717,11 +764,55 @@ defineExpose({openCreate:()=>showCreateModal.value=true,openJoin:()=>showJoinMod
 }
 
 @media (max-width: 640px) {
-  .groups-page__identity { text-align: left; }
-  .groups-layout-header { align-items: stretch; }
-  .groups-toolbar { width: 100%; margin-bottom: 10px; }
-  .modern-action-btn { flex: 1; justify-content: center; padding: 9px 12px; }
-  .tab-btn { padding: 13px 15px; font-size: 0.88rem; }
-  .groups-feedback { overflow-wrap: anywhere; }
+  .groups-page__identity {
+    text-align: left;
+  }
+  .groups-layout-header {
+    align-items: stretch;
+  }
+  .groups-toolbar {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+  .modern-action-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 9px 12px;
+  }
+  .tab-btn {
+    padding: 13px 15px;
+    font-size: 0.88rem;
+  }
+  .groups-feedback {
+    overflow-wrap: anywhere;
+  }
+}
+</style>
+
+<style scoped>
+section,
+article {
+  border-color: var(--border);
+}
+.panel,
+.demo-workspace {
+  background: var(--card);
+  color: var(--card-foreground);
+  border-radius: var(--radius-xl);
+}
+:deep(.el-tabs__item) {
+  font-size: 13px;
+}
+:deep(.el-dialog__body) {
+  padding: 22px;
+}
+:deep(.el-form-item) {
+  margin-bottom: 20px;
+}
+:deep(.el-tag) {
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  border-color: var(--border);
 }
 </style>

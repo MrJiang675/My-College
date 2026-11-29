@@ -275,7 +275,10 @@ graph TB
 psql -h <host> -U <user> -d <database> -c "CREATE EXTENSION IF NOT EXISTS vector;"
 
 # 执行建表脚本
-psql -h <host> -U <user> -d <database> -f sql/schema.sql
+psql -h <host> -U <user> -d <database> -v ON_ERROR_STOP=1 -f sql/schema.sql
+psql -h <host> -U <user> -d <database> -v ON_ERROR_STOP=1 -f sql/college.sql
+# 新版演示恢复与过期清理，必须在启用演示入口前执行
+psql -h <host> -U <user> -d <database> -v ON_ERROR_STOP=1 -f sql/demo-guest.sql
 ```
 </details>
 

@@ -82,6 +82,22 @@ const current = computed(() => {
     ),
   }
 })
+const statusLabel = computed(() => ({ GREEN: '符合申报条件', YELLOW: '需进一步核实', RED: '条件暂不满足 / 已截止' }[current.value?.eligibility.status || 'YELLOW']))
+const verifyItems = computed(() => {
+  const a = current.value
+  if (!a) return []
+  const pending = [a.opportunity?.risks, a.attachmentWarnings, a.needsVerification].flatMap(value => Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [])
+  const statements = [a.eligibility.summary, ...Object.values(a.opportunity || {}), ...a.answer.split(/[。\n]/)].filter((v): v is string => typeof v === 'string' && /需核实|待确认|待核实/.test(v))
+  return [...new Set([...a.missingDocuments, ...pending, ...statements].map(v => v.trim()).filter(Boolean))]
+})
+const eligibilityLead = computed(() => (current.value?.eligibility.summary || '').match(/[^。！？]+[。！？]?/g)?.slice(0,2).join('') || current.value?.eligibility.summary || '')
+const analysisParts = computed(() => {
+  const text = current.value?.answer || ''
+  const blocks = text.split(/\n\s*\n/).filter(Boolean)
+  if (blocks.length > 1 || text.length < 180 || /[\n`]/.test(text)) return blocks
+  const sentences = text.match(/[^。！？]+[。！？]?/g) || [text]
+  return Array.from({ length: Math.ceil(sentences.length/2) }, (_,i) => sentences.slice(i*2,i*2+2).join(''))
+})
 const paragraphs = computed(() => props.source.split(/\n/).filter((p) => p.trim()))
 const attachments = computed(() =>
   paragraphs.value
@@ -290,7 +306,7 @@ function backup() {
       ],
       { type: 'application/json' },
     ),
-    'Argus-通知材料项目.json',
+    '格物问津-通知材料项目.json',
   )
 }
 async function restore(e: Event) {
@@ -343,7 +359,7 @@ async function pack() {
         .join('\n')
     downloadBlob(
       await makeZip([...entries, { name: '提交前核对清单.md', data: checklist }]),
-      'Argus-提交材料.zip',
+      '格物问津-提交材料.zip',
     )
     message.value = '已在本机打包，请按原通知自行提交。'
   } catch (e) {
@@ -447,9 +463,12 @@ function fix(r: MaterialRequirement) {
     </header>
     <nav class="steps" aria-label="通知办理步骤">
       <button :aria-current="view === 1 ? 'step' : undefined" @click="go(1)">
-        ① 综合分析 · ② 核资格 · ③ 看机会</button
-      ><button :aria-current="view === 2 ? 'step' : undefined" @click="go(2)">④ 理清单</button
-      ><button :aria-current="view === 3 ? 'step' : undefined" @click="go(3)">⑤ 去办事</button>
+        01 贴通知 · 核资格 · 看机会</button
+      ><button :aria-current="view === 2 ? 'step' : undefined" @click="go(2)">
+        02 理清单 · 补材料</button
+      ><button :aria-current="view === 3 ? 'step' : undefined" @click="go(3)">
+        03 去办事 · 排进日历
+      </button>
     </nav>
     <section v-show="view === 1" id="notice-step-1" class="panel body">
       <h2>读通知，对要求</h2>
@@ -524,18 +543,16 @@ function fix(r: MaterialRequirement) {
         ><small v-if="demo">当前为内置演示结果；上传自己的通知后由真实模型分析。</small>
         <div class="conclusions">
           <article :class="current.eligibility.status">
-            <h3>核资格 · {{ current.eligibility.status }}</h3>
-            <MarkdownContent :content="current.eligibility.summary" /><button
-              v-for="q in current.eligibility.evidences"
-              :key="q"
-              @click="jump(q)"
-            >
-              原文：{{ q }}
-            </button>
+            <h3>核资格</h3><strong class="verdict">{{ statusLabel }}</strong>
+            <div class="core-conclusion"><MarkdownContent :content="eligibilityLead" /></div><details v-if="eligibilityLead !== current.eligibility.summary"><summary>展开完整资格分析</summary><MarkdownContent :content="current.eligibility.summary" /></details>
+            <details v-for="q in current.eligibility.evidences" :key="q" class="quote-block">
+              <summary><span class="quote-preview">{{ q }}</span>展开完整原文引用 ▾</summary>
+              <blockquote>{{ q }}</blockquote><button @click="jump(q)">定位到通知原文</button>
+            </details>
           </article>
           <article>
             <h3>看机会</h3>
-            <dl>
+            <dl class="opportunity-kv">
               <dt>级别</dt>
               <dd>{{ current.opportunity?.level || '原文未明示，需核实' }}</dd>
               <dt>面向对象</dt>
@@ -546,13 +563,11 @@ function fix(r: MaterialRequirement) {
               <dd>{{ current.opportunity?.credit || '缺本院认定目录，需核实' }}</dd>
             </dl>
             <p>活动级别、面向对象与收获仅以原文为准；综测加分若缺本院认定目录，均【需核实】。</p>
-            <ul>
-              <li v-for="m in current.missingDocuments" :key="m">{{ m }}</li>
-            </ul>
+            <aside v-if="verifyItems.length" class="verification"><b>待向学院核实清单</b><ul><li v-for="m in verifyItems" :key="m">{{ m }}</li></ul></aside>
           </article>
           <article>
             <h3>综合分析</h3>
-            <MarkdownContent :content="current.answer" />
+            <div class="advice-lead"><MarkdownContent :content="analysisParts[0] || current.answer" /></div><ul v-if="analysisParts.length > 1" class="advice-points"><li v-for="(part, i) in analysisParts.slice(1)" :key="i"><MarkdownContent :content="part" /></li></ul>
           </article></div
       ></template>
       <h3>先看它找到了什么</h3>
@@ -864,4 +879,104 @@ summary {
   font-size: 17px;
   margin: 12px 0;
 }
+</style>
+
+<style scoped>
+.panel,
+.notice-workflow article {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: none;
+}
+.steps {
+  gap: 8px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--muted);
+}
+.steps button {
+  flex: 1;
+  border: 0;
+  border-radius: var(--radius-md);
+  padding: 12px;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+.steps button[aria-current='step'] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.notice-workflow .primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.conclusions .GREEN,
+.green {
+  color: var(--status-ready);
+  background: var(--status-ready-bg);
+}
+.conclusions .YELLOW,
+.yellow {
+  color: var(--status-warning);
+  background: var(--status-warning-bg);
+}
+.conclusions .RED,
+.red {
+  color: var(--status-error);
+  background: var(--status-error-bg);
+}
+.conclusions article {
+  padding: 15px;
+  border-left-width: 3px;
+}
+.notice-workflow li {
+  animation: action-in 0.35s ease both;
+}
+.notice-workflow li:nth-child(2) {
+  animation-delay: 50ms;
+}
+.notice-workflow li:nth-child(3) {
+  animation-delay: 100ms;
+}
+.notice-workflow li:nth-child(4) {
+  animation-delay: 150ms;
+}
+@keyframes action-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notice-workflow li {
+    animation: none;
+  }
+}
+@media (max-width: 600px) {
+  .steps {
+    flex-direction: column;
+  }
+  .steps button {
+    text-align: left;
+  }
+}
+</style>
+
+<style scoped>
+.verdict{display:inline-block;font-size:16px;padding:6px 10px;border-radius:999px;background:var(--card);margin:4px 0 12px}
+.core-conclusion{font-weight:600;line-height:1.7}
+.conclusions article{border-top:4px solid var(--border);min-width:0}
+.conclusions article.GREEN{border-top-color:var(--status-ready)}.conclusions article.YELLOW{border-top-color:var(--status-warning)}.conclusions article.RED{border-top-color:var(--status-error)}
+.quote-block{margin-top:12px;background:var(--muted);border-left:3px solid var(--border);border-radius:6px;padding:8px;color:var(--foreground)}
+.quote-preview{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;margin-bottom:8px;line-height:1.7}
+blockquote{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px;line-height:1.7}
+.opportunity-kv{display:grid;grid-template-columns:auto minmax(0,1fr);margin:0;gap:0 14px}.opportunity-kv dt,.opportunity-kv dd{margin:0;padding:12px 0;border-bottom:1px solid var(--border);line-height:1.7;overflow-wrap:anywhere}.opportunity-kv dt{font-size:12px;color:var(--muted-foreground);font-weight:600}
+.verification{background:var(--status-warning-bg);color:var(--status-warning);padding:14px;border-radius:10px;margin-top:16px}.verification li,.advice-points li{line-height:1.7;margin:10px 0;overflow-wrap:anywhere}.advice-lead{padding:12px;background:var(--muted);border-radius:8px}.advice-points{padding-left:20px}
 </style>
