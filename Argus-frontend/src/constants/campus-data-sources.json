@@ -1,0 +1,17 @@
+{
+  "universities": {
+    "source": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+    "date": "2026-06-17",
+    "sha256": "29c40f083b639888e429cf40b68f9a75782d1ce81131c99aabca65b65b36eaea",
+    "count": 1412,
+    "provinces": 31,
+    "scope": "全国普通高等学校名单中办学层次为本科的全部院校（含职业本科）；不含港澳台、专科、成人高校及独立科研院所"
+  },
+  "majors": {
+    "source": "https://www.moe.gov.cn/srcsite/A08/moe_1034/s3882/202604/W020260427440749576927.pdf",
+    "date": "2026-04",
+    "sha256": "51026248004546171620678895e991a6f0ada1ebf0de6498fe8c563873b43f11",
+    "count": 883,
+    "categories": 13
+  }
+}

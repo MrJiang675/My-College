@@ -43,7 +43,7 @@ with sync_playwright() as p:
     for field,value in [('学校','南京工程学院'),('学院','计算机工程学院'),('专业','软件工程'),('年级','大三')]:
         box=page.get_by_role('combobox',name=field,exact=True);box.locator('xpath=ancestor::div[contains(@class,"el-select__wrapper")]').click()
         if field!='年级':box.fill(value)
-        page.get_by_role('option',name=value,exact=True).click()
+        (page.get_by_role('option',name=value+' 江苏省',exact=True) if field=='学校' else page.get_by_role('option',name=value,exact=True)).click()
     page.get_by_role('button',name='保存档案',exact=True).click()
     page.get_by_role('button',name='南京工程学院 · 软件工程 · 大三',exact=True).wait_for()
     page.goto(BASE+'/')
