@@ -3,6 +3,7 @@ function saveProfile() {
   profile.value = false
   flush()
 }
+const materialTab = ref('upload')
 const uploader = ref<InstanceType<typeof MaterialFileUploader>>()
 import { ref, computed } from 'vue'
 import MarkdownContent from '@/components/MarkdownContent.vue'
@@ -154,7 +155,11 @@ const {
 
 <template>
   <PracticeSetupPage v-if="mod === 'practice'" :preview="props.previewMode" />
-  <main v-else class="college" :class="{ 'is-notice-module': mod === 'opps' }">
+  <main
+    v-else
+    class="college"
+    :class="{ 'is-notice-module': mod === 'opps', 'is-learn': mod === 'learn' }"
+  >
     <div v-if="warning || conflictHint || loadError" class="college-alert" role="alert">
       <span>{{ conflictHint || loadError || warning }}</span>
       <button v-if="loadError" type="button" @click="loadWorkspace">重试</button>
@@ -169,6 +174,16 @@ const {
     <template v-else>
       <ModuleGuideHeader :guide-key="guideKey" eyebrow="Argus · 学生工作台">
         <template #actions>
+          <button
+            v-if="mod === 'learn'"
+            class="sync-status learning-sync"
+            type="button"
+            :class="{ 'is-conflict': conflictHint }"
+            @click="flush"
+            aria-live="polite"
+          >
+            <span class="sync-status__dot" />{{ status || '已同步' }}
+          </button>
           <button class="btn-secondary" @click="exportWorkspace">导出工作台备份</button>
           <button v-if="!home" class="btn-secondary" @click="clearHistory">清理本页对话</button>
 
@@ -347,13 +362,13 @@ const {
           </button>
           <p>示例记录带标识，收录前请替换为本人真实成果。</p>
         </section>
-        <label v-if="mod !== 'opps'" class="profile-adaptation"
+        <label v-if="!['opps', 'learn'].includes(mod)" class="profile-adaptation"
           ><input v-model="adaptProfile" type="checkbox" />结合校园档案 ·
           {{ state.school || '学校未填' }} / {{ state.major || '跨专业任务' }} /
           {{ state.grade || '年级未填' }}</label
         >
         <DemoSampleBar
-          v-if="!['opps', 'career'].includes(mod)"
+          v-if="!['opps', 'career', 'learn'].includes(mod)"
           :module="mod"
           @load="loadDemoSample"
         />
@@ -380,40 +395,56 @@ const {
         <div
           v-if="!['opps', 'career'].includes(mod)"
           class="module-workspace"
-          :class="{ 'is-practice': mod === 'practice', 'is-notice': mod === 'opps' }"
+          :class="{
+            'is-practice': mod === 'practice',
+            'is-notice': mod === 'opps',
+            'is-learning': mod === 'learn',
+          }"
         >
           <div class="module-main">
-            <section v-if="mod === 'learn'" class="panel" style="padding: 10px">
-              <button
-                v-for="mode in ['短材料精读', '课程知识库问答', '概念自测出题']"
-                :key="mode"
-                type="button"
-                class="btn-secondary"
-                @click="
+            <section v-if="mod === 'learn'" class="learning-controls">
+              <div class="learning-modes" role="group" aria-label="学习方式">
+                <button
+                  v-for="mode in ['短材料精读', '课程知识库问答', '概念自测出题']"
+                  :key="mode"
+                  :aria-pressed="(page.learningMode || '短材料精读') === mode"
+                  type="button"
+                  class="btn-secondary"
+                  @click="
                   page.learningMode = mode;
                   mode === '概念自测出题' &&
                     (page.draft = '请依据当前课程材料出一道自测题，等我回答后再讲解。')
                 "
+                >
+                  {{ mode }}
+                </button>
+              </div>
+              <label class="profile-adaptation profile-pill" :class="{ active: adaptProfile }"
+                ><input v-model="adaptProfile" type="checkbox" /><span
+                  >{{ adaptProfile ? '已结合档案' : '结合校园档案' }} ·
+                  {{ state.school || '学校未填' }} / {{ state.major || '跨专业任务' }} /
+                  {{ state.grade || '年级未填' }}</span
+                ></label
               >
-                {{ mode }}</button
-              ><small> 当前模式 · {{ page.learningMode || '短材料精读' }}</small>
             </section>
             <section class="composer-card panel">
               <form @submit.prevent="send">
-                <label v-if="mod === 'learn'" class="field">
-                  <span>回答依据</span>
-                  <select v-model="page.group">
-                    <option :value="undefined">当前材料 / 课程辅导</option>
-                    <option v-for="group in groups" :value="group.groupId" :key="group.groupId">
-                      {{ group.groupName }} · 知识库
-                    </option>
-                  </select>
-                  <small>{{
+                <div v-if="mod === 'learn'" class="learning-basis">
+                  <label class="field">
+                    <span>回答依据</span>
+                    <select v-model="page.group">
+                      <option :value="undefined">当前材料 / 课程辅导</option>
+                      <option v-for="group in groups" :value="group.groupId" :key="group.groupId">
+                        {{ group.groupName }} · 知识库
+                      </option>
+                    </select> </label
+                  ><RouterLink to="/app/documents">上传到知识库 →</RouterLink
+                  ><small>{{
                     page.group
                       ? '正在使用所选课程小组内已入库的文档。'
                       : '正在使用你粘贴的短材料，引用会核对原句。'
                   }}</small>
-                </label>
+                </div>
 
                 <section
                   class="material-input"
@@ -426,7 +457,7 @@ const {
                       <small>{{ inputConfig.materialSubtitle }}</small>
                     </div>
                     <button
-                      v-if="page.sourceName"
+                      v-if="page.sourceName && mod !== 'learn'"
                       type="button"
                       class="material-input__remove"
                       @click="removeMaterial"
@@ -434,51 +465,90 @@ const {
                       移除
                     </button>
                   </div>
-                  <div class="upload-tags">
+                  <div v-if="mod !== 'learn'" class="upload-tags">
                     <small v-for="tag in inputConfig.recommendedUploads" :key="tag">{{
                       tag
                     }}</small>
                   </div>
-                  <MaterialFileUploader ref="uploader" @extracted="applyMaterial" />
-                  <small v-if="page.sourceName">{{ page.sourceName }}</small>
+                  <div
+                    v-if="mod === 'learn'"
+                    class="material-tabs"
+                    role="group"
+                    aria-label="载入材料方式"
+                  >
+                    <button
+                      type="button"
+                      :aria-pressed="materialTab === 'upload'"
+                      @click="materialTab = 'upload'"
+                    >
+                      上传文件</button
+                    ><button
+                      type="button"
+                      :aria-pressed="materialTab === 'text'"
+                      @click="materialTab = 'text'"
+                    >
+                      粘贴文本
+                    </button>
+                  </div>
+                  <MaterialFileUploader
+                    v-show="mod !== 'learn' || materialTab === 'upload'"
+                    ref="uploader"
+                    :compact="mod === 'learn'"
+                    @extracted="applyMaterial"
+                  />
+                  <div v-if="page.sourceName" class="material-chip">
+                    <span>▤ {{ page.sourceName }}</span
+                    ><button type="button" @click="removeMaterial" aria-label="移除当前材料">
+                      ×
+                    </button>
+                  </div>
                   <textarea
+                    v-show="mod !== 'learn' || materialTab === 'text'"
                     v-model="page.source"
                     aria-label="材料原文"
                     :placeholder="inputConfig.materialPlaceholder"
                   ></textarea>
-                  <div class="material-input__footer">
+                  <div v-if="mod !== 'learn'" class="material-input__footer">
                     <small>内联短材料用于逐句核对；大讲义请上传知识库</small>
                     <RouterLink to="/app/documents">上传到知识库 →</RouterLink>
                   </div>
                 </section>
 
-                <label class="field">
-                  <span>{{ inputConfig.taskLabel }}</span>
-                  <textarea
-                    ref="draftInput"
-                    v-model="page.draft"
-                    :required="mod !== 'opps'"
-                    maxlength="3500"
-                    aria-label="给助手的任务"
-                    :placeholder="inputConfig.taskPlaceholder"
-                  ></textarea>
-                </label>
-                <div class="upload-tags">
-                  <button
-                    v-for="action in inputConfig.quickActions"
-                    :key="action"
-                    type="button"
-                    class="btn-secondary"
-                    @click="fillExample(action)"
-                  >
-                    {{ action }}
-                  </button>
-                </div>
-                <div class="composer-actions">
-                  <small>{{ page.draft.length }} / 3500</small>
-                  <button class="btn-primary" type="submit" :disabled="busy">
-                    {{ busy ? '正在处理…' : inputConfig.submitLabel }}
-                  </button>
+                <div class="learning-composer">
+                  <label class="field">
+                    <span>{{ inputConfig.taskLabel }}</span>
+                    <textarea
+                      ref="draftInput"
+                      v-model="page.draft"
+                      :required="mod !== 'opps'"
+                      maxlength="3500"
+                      aria-label="给助手的任务"
+                      :placeholder="inputConfig.taskPlaceholder"
+                    ></textarea>
+                  </label>
+                  <div class="upload-tags">
+                    <button
+                      v-for="action in inputConfig.quickActions"
+                      :key="action"
+                      type="button"
+                      class="btn-secondary"
+                      @click="fillExample(action)"
+                    >
+                      {{ action }}
+                    </button>
+                  </div>
+                  <div class="composer-actions">
+                    <small>{{ page.draft.length }} / 3500</small>
+                    <button class="btn-primary" type="submit" :disabled="busy">
+                      {{
+                        busy
+                          ? '正在处理…'
+                          : mod === 'learn'
+                            ? '开始辅导 →'
+                            : inputConfig.submitLabel
+                      }}
+                    </button>
+                  </div>
                 </div>
               </form>
               <EmptyExampleCards
@@ -597,6 +667,7 @@ const {
           </div>
 
           <aside class="module-aside">
+            <DemoSampleBar v-if="mod === 'learn'" :module="mod" compact @load="loadDemoSample" />
             <LearningContextPanel
               v-if="mod === 'learn'"
               :source="page.source"
@@ -689,11 +760,17 @@ const {
         </div>
       </template>
 
-      <button v-if="!home" class="floating-assistant" type="button" @click="openGlobalAssistant">
+      <button
+        v-if="!home && mod !== 'learn'"
+        class="floating-assistant"
+        type="button"
+        @click="openGlobalAssistant"
+      >
         Argus · {{ moduleCodes[mod] }} 助教
       </button>
 
       <button
+        v-if="mod !== 'learn'"
         class="sync-status"
         type="button"
         :class="{ 'is-conflict': conflictHint }"

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onUnmounted, ref } from 'vue'
 import http, { extractApiError } from '@/api/http'
-const props = defineProps<{ disabled?: boolean }>()
+const props = defineProps<{ disabled?: boolean; compact?: boolean }>()
 const emit = defineEmits<{ extracted: [text: string, name: string] }>()
 const input = ref<HTMLInputElement>(),
   busy = ref(false),
@@ -88,9 +88,24 @@ function choose(event: Event) {
 defineExpose({ open: () => input.value?.click(), paste })
 </script>
 <template>
-  <div class="material-uploader" tabindex="0" @paste="paste" aria-label="材料上传与截图粘贴">
+  <div
+    class="material-uploader"
+    :class="{ compact }"
+    @dragover.prevent
+    @drop.prevent="upload($event.dataTransfer?.files[0])"
+    tabindex="0"
+    @paste="paste"
+    aria-label="材料上传与截图粘贴"
+  >
+    <div v-if="compact" class="upload-copy" @click="input?.click()">
+      <span aria-hidden="true">↥</span>
+      <div>
+        <strong>点击选择文件或拖拽到这里</strong
+        ><small>Ctrl+V 粘贴截图 · PDF / DOCX / TXT / MD / 图片</small>
+      </div>
+    </div>
     <button type="button" :disabled="busy || props.disabled" @click="input?.click()">
-      {{ busy ? '正在提取文字…' : '上传文件' }}
+      {{ busy ? '正在提取文字…' : compact ? '选择文件' : '上传文件' }}
     </button>
     <input
       ref="input"
@@ -99,13 +114,16 @@ defineExpose({ open: () => input.value?.click(), paste })
       accept=".png,.jpg,.jpeg,.webp,.pdf,.docx,.txt,.md"
       @change="choose"
     />
-    <small>支持图片 / PDF / DOCX / TXT / MD；点击此区域后可 Ctrl+V 粘贴截图</small>
+    <small v-if="!compact">支持图片 / PDF / DOCX / TXT / MD；点击此区域后可 Ctrl+V 粘贴截图</small>
+    <div v-if="compact" class="upload-scenes">
+      <small>PPT转PDF</small><small>课堂笔记</small><small>错题截图</small>
+    </div>
     <div v-if="preview" class="preview">
       <img :src="preview" alt="待识别材料预览" /><button type="button" @click="clear">
         删除图片 / 取消
       </button>
     </div>
-    <p role="status">{{ message }}</p>
+    <p v-if="message" role="status">{{ message }}</p>
   </div>
 </template>
 <style scoped>
@@ -142,5 +160,61 @@ small {
 }
 p {
   font-size: 13px;
+}
+</style>
+
+<style scoped>
+.compact {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 20px;
+  background: var(--surface-subtle);
+  transition: border-color 0.2s;
+}
+.compact:hover,
+.compact:focus-within {
+  border-color: var(--brand-primary);
+}
+.upload-copy {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.upload-copy > span {
+  font-size: 28px;
+  color: var(--brand-primary);
+}
+.upload-copy strong {
+  display: block;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+.upload-copy small {
+  display: block;
+  margin-top: 5px;
+  line-height: 1.6;
+}
+.upload-scenes {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 7px;
+}
+.upload-scenes small {
+  padding: 3px 8px;
+  background: var(--surface-white);
+  border-radius: 20px;
+}
+.compact .preview,
+.compact p {
+  grid-column: 1/-1;
+}
+@media (max-width: 540px) {
+  .compact {
+    grid-template-columns: 1fr;
+  }
+  .compact button {
+    justify-self: start;
+  }
 }
 </style>

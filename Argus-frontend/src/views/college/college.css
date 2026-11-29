@@ -1052,5 +1052,310 @@
   font-size: 13px;
 }
 
-.profile-adaptation input[type="checkbox"] { width: auto; flex: 0 0 auto; margin: 0; }
-.floating-assistant, .sync-status { max-width: calc(100vw - 48px); white-space: normal; overflow-wrap: anywhere; }
+.profile-adaptation input[type='checkbox'] {
+  width: auto;
+  flex: 0 0 auto;
+  margin: 0;
+}
+.floating-assistant,
+.sync-status {
+  max-width: calc(100vw - 48px);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* 学习助手伴读布局：只影响 learn，不改变其他模块的表单布局。 */
+.college.is-learn {
+  max-width: 1240px;
+}
+.is-learn .module-workspace {
+  grid-template-columns: minmax(0, 1.86fr) minmax(0, 1fr);
+  gap: 24px;
+}
+.is-learn .module-aside {
+  position: sticky;
+  top: 20px;
+  align-self: start;
+}
+.learning-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.learning-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface-muted);
+}
+.learning-modes .btn-secondary {
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  padding: 8px 10px;
+  min-height: 34px;
+}
+.learning-modes button[aria-pressed='true'] {
+  background: var(--status-processing);
+  color: var(--surface-white);
+  font-weight: 700;
+  box-shadow: var(--shadow-xs);
+}
+.is-learn .profile-pill {
+  display: flex;
+  margin: 0;
+  padding: 8px 11px;
+  font-size: 11px;
+  border: 1px solid var(--border-default);
+  border-radius: 24px;
+  flex-wrap: wrap;
+}
+.is-learn .profile-pill.active {
+  background: var(--surface-subtle);
+  border-color: var(--brand-primary);
+}
+.profile-pill input {
+  appearance: none;
+  width: 27px !important;
+  height: 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--border-default);
+  position: relative;
+  cursor: pointer;
+}
+.profile-pill input:before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--surface-white);
+  transition: transform 0.2s;
+}
+.profile-pill input:checked {
+  background: var(--brand-primary);
+}
+.profile-pill input:checked:before {
+  transform: translateX(11px);
+}
+.is-learn .composer-card {
+  padding: 22px;
+  border-radius: 18px;
+  box-shadow: var(--shadow-xs);
+}
+.learning-basis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  margin-bottom: 22px;
+}
+.learning-basis .field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 12px;
+}
+.learning-basis select {
+  width: 230px;
+  max-width: 100%;
+  padding: 8px 10px;
+  border-radius: 9px;
+}
+.learning-basis > a {
+  font-size: 12px;
+  color: var(--brand-primary);
+  margin-left: auto;
+}
+.learning-basis > small {
+  flex-basis: 100%;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.is-learn .material-input {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin: 0 0 22px;
+}
+.is-learn .material-input__header {
+  margin-bottom: 10px;
+}
+.is-learn .material-input__header small {
+  font-size: 12px;
+}
+.material-tabs {
+  display: flex;
+  gap: 14px;
+  margin: 12px 0;
+}
+.material-tabs button {
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 4px 0;
+  font-size: 12px;
+  cursor: pointer;
+}
+.material-tabs button[aria-pressed='true'] {
+  color: var(--brand-primary);
+  font-weight: 700;
+  border-bottom: 2px solid var(--brand-primary);
+}
+.is-learn textarea {
+  resize: none;
+  border-radius: 12px;
+}
+.is-learn textarea:focus {
+  outline: 0;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  border-color: var(--brand-primary);
+}
+.material-chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.material-chip button {
+  border: 0;
+  background: var(--surface-muted);
+  color: var(--text-primary);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.is-learn .learning-composer {
+  border: 1px solid var(--border-default);
+  background: var(--surface-subtle);
+  border-radius: 15px;
+  padding: 14px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.is-learn .learning-composer:focus-within {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.is-learn .learning-composer .field {
+  margin: 0;
+}
+.is-learn .learning-composer .field > span {
+  font-size: 13px;
+  color: var(--text-primary);
+}
+.is-learn .learning-composer textarea {
+  border: 0;
+  background: transparent;
+  min-height: 108px;
+  padding: 12px 0;
+  box-shadow: none;
+}
+.is-learn .learning-composer .upload-tags {
+  gap: 6px;
+}
+.is-learn .learning-composer .upload-tags button {
+  border-radius: 20px;
+  font-size: 11px;
+  min-height: 28px;
+  padding: 5px 9px;
+  background: var(--surface-white);
+}
+.is-learn .composer-actions {
+  margin-top: 12px;
+}
+.is-learn .composer-actions .btn-primary {
+  border-radius: 11px;
+  transition: transform 0.2s;
+}
+.is-learn .composer-actions .btn-primary:hover {
+  transform: translateY(-1px);
+}
+.is-learn .learning-sync {
+  position: static;
+  box-shadow: none;
+  padding: 5px 8px;
+  border: 0;
+  background: transparent;
+  font-size: 11px;
+  max-width: 240px;
+}
+@media (max-width: 1023px) {
+  .is-learn .module-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .is-learn .module-aside {
+    position: static;
+  }
+  .learning-basis select {
+    width: 200px;
+  }
+}
+@media (max-width: 540px) {
+  .is-learn .composer-card {
+    padding: 15px;
+  }
+  .learning-basis .field {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .learning-basis select {
+    width: 100%;
+  }
+  .learning-basis > a {
+    margin-left: 0;
+  }
+  .learning-modes {
+    width: 100%;
+  }
+  .learning-modes .btn-secondary {
+    padding: 7px;
+    font-size: 11px;
+  }
+  .is-learn .learning-composer {
+    padding: 12px;
+  }
+  .is-learn .profile-pill {
+    line-height: 1.6;
+  }
+}
+
+.is-learn .profile-pill {
+  max-width: 270px;
+}
+
+.is-learn .learning-basis .field {
+  flex-direction: row;
+}
+.is-learn .profile-pill {
+  flex-wrap: nowrap;
+}
+.profile-pill span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.is-learn .material-input {
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.is-learn .material-tabs {
+  margin: 6px 0;
+}
+
+.is-learn .composer-actions .btn-primary {
+  background: var(--status-processing);
+  color: var(--surface-white);
+}
