@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import DemoSampleBar from '@/components/DemoSampleBar.vue'
 import type { DemoSample } from '@/constants/demoSamples'
-const sampleFile=ref<File>()
-function selectSample(_sample:DemoSample,file:File){
- sampleFile.value=file
- uploadVisible.value=true
+const sampleFile = ref<File>()
+function selectSample(_sample: DemoSample, file: File) {
+  sampleFile.value = file
+  uploadVisible.value = true
 }
 
 import { ref, computed, watch, onMounted } from 'vue'
@@ -105,7 +105,11 @@ async function loadDocuments() {
       query.status = statusFilter.value
     }
     documents.value = await fetchDocuments(query)
-    window.dispatchEvent(new CustomEvent('argus:workspace-progress',{detail:{documents:documents.value.filter(d=>d.status==='READY').length}}))
+    window.dispatchEvent(
+      new CustomEvent('argus:workspace-progress', {
+        detail: { documents: documents.value.filter((d) => d.status === 'READY').length },
+      }),
+    )
   } catch (err) {
     documentsError.value = extractApiError(err, '加载文档列表失败')
     documents.value = []
@@ -254,8 +258,10 @@ onMounted(() => {
 
 <template>
   <div class="doc-center">
-<DemoSampleBar module="documents" @load="selectSample" />
-<p class="learning-permission-note">上传资料仅限个人学习与获授权的课程小组内部检索使用，请勿公开传播受版权保护的教材与课件。</p>
+    <DemoSampleBar module="documents" @load="selectSample" />
+    <p class="learning-permission-note">
+      上传资料仅限个人学习与获授权的课程小组内部检索使用，请勿公开传播受版权保护的教材与课件。
+    </p>
     <!-- Decorative background -->
     <div class="doc-center__backdrop" aria-hidden="true">
       <div class="doc-center__blob doc-center__blob--one" />
@@ -310,9 +316,21 @@ onMounted(() => {
     </div>
 
     <!-- ── No groups ── -->
-    <div v-else-if="appStore.visibleGroups.length === 0" class="doc-center__state doc-center__state--empty">
+    <div
+      v-else-if="appStore.visibleGroups.length === 0"
+      class="doc-center__state doc-center__state--empty"
+    >
       <div class="doc-center__empty-icon">
-        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          width="42"
+          height="42"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
           <circle cx="9" cy="7" r="4" />
           <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
@@ -321,13 +339,24 @@ onMounted(() => {
       </div>
       <h3>一个人也可以创建自己的课程组</h3>
       <p>先建立一个专属课程组，用来整理课程讲义或项目资料，再上传文档开启知识库问答。</p>
-      <button class="doc-center__btn-primary" @click="router.push('/app/groups')">创建我的课程组</button>
+      <button class="doc-center__btn-primary" @click="router.push('/app/groups')">
+        创建我的课程组
+      </button>
     </div>
 
     <!-- ── No group selected ── -->
     <div v-else-if="selectedGroupId === null" class="doc-center__state doc-center__state--empty">
       <div class="doc-center__empty-icon">
-        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          width="42"
+          height="42"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
           <polyline points="14 2 14 8 20 8" />
         </svg>
@@ -337,10 +366,7 @@ onMounted(() => {
     </div>
 
     <!-- ── Loading docs ── -->
-    <div
-      v-else-if="documentsLoading && documents.length === 0"
-      class="doc-center__state"
-    >
+    <div v-else-if="documentsLoading && documents.length === 0" class="doc-center__state">
       <div class="doc-center__spinner" />
       <p>正在加载文档列表...</p>
     </div>
@@ -360,7 +386,16 @@ onMounted(() => {
       class="doc-center__state doc-center__state--empty"
     >
       <div class="doc-center__empty-icon">
-        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          width="42"
+          height="42"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
           <polyline points="14 2 14 8 20 8" />
           <line x1="9" y1="13" x2="15" y2="13" />
@@ -398,7 +433,8 @@ onMounted(() => {
     />
 
     <!-- Upload dialog -->
-    <UploadDialog :initial-file="sampleFile"
+    <UploadDialog
+      :initial-file="sampleFile"
       v-model:visible="uploadVisible"
       :group-id="selectedGroupId"
       :group-label="selectedGroupLabel"
@@ -491,7 +527,9 @@ onMounted(() => {
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .doc-center__empty-icon {
@@ -555,8 +593,41 @@ onMounted(() => {
 }
 
 @media (max-width: 640px) {
-  .doc-center__state { padding: 44px 18px; }
-  .doc-center__state p { line-height: 1.7; overflow-wrap: anywhere; }
-  .doc-center__empty-icon { width: 64px; height: 64px; }
+  .doc-center__state {
+    padding: 44px 18px;
+  }
+  .doc-center__state p {
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  .doc-center__empty-icon {
+    width: 64px;
+    height: 64px;
+  }
+}
+</style>
+
+<style scoped>
+.doc-center {
+  color: var(--foreground);
+}
+.doc-center__backdrop {
+  display: none;
+}
+.doc-center__toolbar,
+.doc-center__stats,
+.doc-center__panel {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: none;
+}
+.doc-center__btn-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+:deep(.el-select__wrapper) {
+  border-radius: var(--radius-md);
 }
 </style>

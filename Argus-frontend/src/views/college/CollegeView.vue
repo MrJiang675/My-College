@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import NumberTicker from '@/components/ui/NumberTicker.vue'
+import SpotlightCard from '@/components/ui/SpotlightCard.vue'
 function saveProfile() {
   profile.value = false
   flush()
@@ -32,7 +34,7 @@ function exportWorkspace() {
   )
   const a = document.createElement('a')
   a.href = url
-  a.download = 'Argus-工作台备份.json'
+  a.download = '格物问津-工作台备份.json'
   a.click()
   URL.revokeObjectURL(url)
 }
@@ -93,7 +95,6 @@ const {
   guideKey,
   state,
   adaptProfile,
-  moduleCodes,
   currentKey,
   newPage,
   page,
@@ -172,10 +173,9 @@ const {
     </div>
 
     <template v-else>
-      <ModuleGuideHeader :guide-key="guideKey" eyebrow="Argus · 学生工作台">
+      <ModuleGuideHeader :guide-key="guideKey" eyebrow="格物问津 · 大学生一站式工作台">
         <template #actions>
           <button
-            v-if="mod === 'learn'"
             class="sync-status learning-sync"
             type="button"
             :class="{ 'is-conflict': conflictHint }"
@@ -242,6 +242,22 @@ const {
           </div>
         </section>
 
+        <div class="overview-metrics">
+          <div>
+            <small>校园档案完整度</small
+            ><NumberTicker
+              :value="
+                [state.school, state.dept, state.major, state.grade].filter(Boolean).length * 25
+              "
+              suffix="%"
+            />
+          </div>
+          <div>
+            <small>已载入材料页</small
+            ><NumberTicker :value="Object.values(state.pages).filter((p) => p.sourceName).length" />
+          </div>
+          <div><small>个人项目经历</small><NumberTicker :value="state.entries.length" /></div>
+        </div>
         <div class="home-grid">
           <section class="task-section" aria-label="工作台功能">
             <div class="section-heading">
@@ -251,21 +267,24 @@ const {
               </div>
             </div>
             <div class="task-grid">
-              <RouterLink
+              <SpotlightCard
                 v-for="(name, key) in Object.fromEntries(
                   Object.entries(names).filter(([key]) => key !== 'project'),
                 )"
                 :key="key"
-                :to="'/app/college/' + key"
-                class="task-card"
+                :interactive="false"
               >
-                <span class="task-card__index">{{
-                  String(Object.keys(names).indexOf(key) + 1).padStart(2, '0')
-                }}</span>
-                <strong>{{ name }}</strong>
-                <small>{{ moduleGuides[key as ModuleGuideKey].subtitle }}</small>
-                <b aria-hidden="true">↗</b>
-              </RouterLink>
+                <RouterLink :to="'/app/college/' + key" class="task-card">
+                  <span class="task-card__index">{{
+                    String(Object.keys(names).indexOf(key) + 1).padStart(2, '0')
+                  }}</span>
+                  <span v-if="['practice', 'opps', 'career'].includes(String(key))" class="ui-badge"
+                    >核心优势</span
+                  ><strong>{{ name }}</strong>
+                  <small>{{ moduleGuides[key as ModuleGuideKey].subtitle }}</small>
+                  <b aria-hidden="true">↗</b>
+                </RouterLink></SpotlightCard
+              >
             </div>
           </section>
           <aside class="home-aside">
@@ -403,7 +422,7 @@ const {
         >
           <div class="module-main">
             <section v-if="mod === 'learn'" class="learning-controls">
-              <div class="learning-modes" role="group" aria-label="学习方式">
+              <div class="learning-modes ui-segmented" role="group" aria-label="学习方式">
                 <button
                   v-for="mode in ['短材料精读', '课程知识库问答', '概念自测出题']"
                   :key="mode"
@@ -496,7 +515,7 @@ const {
                     :compact="mod === 'learn'"
                     @extracted="applyMaterial"
                   />
-                  <div v-if="page.sourceName" class="material-chip">
+                  <div v-if="page.sourceName" class="material-chip ui-badge">
                     <span>▤ {{ page.sourceName }}</span
                     ><button type="button" @click="removeMaterial" aria-label="移除当前材料">
                       ×
@@ -634,7 +653,7 @@ const {
                   编辑为申请陈述草稿
                 </button>
                 <div class="turn__answer">
-                  <span>Argus</span>
+                  <span>格物问津</span>
                   <MarkdownContent :content="turn.a" />
                 </div>
                 <details v-if="turn.citations.length" class="citation-details">
@@ -759,29 +778,17 @@ const {
           </aside>
         </div>
       </template>
-
-      <button
-        v-if="!home && mod !== 'learn'"
-        class="floating-assistant"
-        type="button"
-        @click="openGlobalAssistant"
-      >
-        Argus · {{ moduleCodes[mod] }} 助教
-      </button>
-
-      <button
-        v-if="mod !== 'learn'"
-        class="sync-status"
-        type="button"
-        :class="{ 'is-conflict': conflictHint }"
-        @click="flush"
-        aria-live="polite"
-      >
-        <span class="sync-status__dot" />{{ status || '已同步' }}
-      </button>
     </template>
 
-    <WorkspaceOverview v-model="overviewOpen" @dismiss="dismissOverview" />
+    <WorkspaceOverview
+      v-model="overviewOpen"
+      :profile-completion="
+        [state.school, state.dept, state.major, state.grade].filter(Boolean).length * 25
+      "
+      :material-count="Object.values(state.pages).filter((p) => p.sourceName).length"
+      :entry-count="state.entries.length"
+      @dismiss="dismissOverview"
+    />
   </main>
 </template>
 

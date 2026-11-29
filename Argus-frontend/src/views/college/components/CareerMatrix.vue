@@ -28,7 +28,7 @@ function exportDraft() {
     url = URL.createObjectURL(blob),
     a = document.createElement('a')
   a.href = url
-  a.download = 'argus-application-draft.txt'
+  a.download = '格物问津-申请陈述.txt'
   a.click()
   URL.revokeObjectURL(url)
 }
@@ -93,5 +93,40 @@ select {
   color: var(--text-primary);
   border: 1px solid var(--border-default);
   border-radius: 6px;
+}
+</style>
+
+<style scoped>
+.matrix {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+th,
+td {
+  padding: 14px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+th {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+tr:hover td {
+  background: var(--accent);
+}
+select,
+textarea {
+  background: var(--card);
+  color: var(--card-foreground);
+  border-color: var(--input);
+  border-radius: var(--radius-md);
 }
 </style>

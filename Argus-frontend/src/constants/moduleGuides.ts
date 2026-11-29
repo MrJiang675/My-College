@@ -31,7 +31,7 @@ export interface ModuleGuide {
 
 export const moduleGuides: Record<ModuleGuideKey, ModuleGuide> = {
   college: {
-    title: '我的大学',
+    title: '格物总览',
     subtitle: '通知防坑行动闭环 · 小组贡献沉淀 · 经历驱动面试',
     steps: [
       '填写学校、学院、专业和年级，获得更贴合你的提醒。',
@@ -73,7 +73,10 @@ export const moduleGuides: Record<ModuleGuideKey, ModuleGuide> = {
     ],
     examples: [
       { label: 'RC 充电', text: '电阻 12 kΩ、电容 50 μF、电源 6 V，按这份条件生成 RC 充电实验。' },
-      { label: '采访核实', text: '采访原话：一名学生说本周候车更久。拟写报道：全校候车时间普遍延长。请帮我逐项核实。' },
+      {
+        label: '采访核实',
+        text: '采访原话：一名学生说本周候车更久。拟写报道：全校候车时间普遍延长。请帮我逐项核实。',
+      },
     ],
     boundaries: [
       'RC 充电：理想直流阶跃曲线，支持时间常数、时间点读数和双曲线对比。',
@@ -86,10 +89,18 @@ export const moduleGuides: Record<ModuleGuideKey, ModuleGuide> = {
   opps: {
     title: '校园机会与办事',
     subtitle: '一图核资格，问清院内口径，再导出日程',
-    steps: ['粘贴通知、上传文件或 Ctrl+V 截图，先核对识别原文。', '选择学院和年级，看资格红绿灯与逐句依据。', '复制话术核实缺失文件，核对材料并导出已确认日历。', '勾选本人经历生成报名陈述，所有贡献与证明需本人核对。'],
+    steps: [
+      '粘贴通知、上传文件或 Ctrl+V 截图，先核对识别原文。',
+      '选择学院和年级，看资格红绿灯与逐句依据。',
+      '复制话术核实缺失文件，核对材料并导出已确认日历。',
+      '勾选本人经历生成报名陈述，所有贡献与证明需本人核对。',
+    ],
     example: '帮我核对这则竞赛通知：按我的年级能不能报名？如果要算综测加分还缺什么文件？',
     examples: [
-      { label: '资格与材料', text: '帮我核对这则竞赛通知：按我的年级能不能报名？如果要算综测加分还缺什么文件？' },
+      {
+        label: '资格与材料',
+        text: '帮我核对这则竞赛通知：按我的年级能不能报名？如果要算综测加分还缺什么文件？',
+      },
     ],
     boundaries: [
       '内置公开源当前仅接入清华大学计算机系公开通知栏目。',
@@ -108,9 +119,7 @@ export const moduleGuides: Record<ModuleGuideKey, ModuleGuide> = {
     examples: [
       { label: '整理办事清单', text: '把这段通知整理成清单：我要交什么、什么时候交、去哪里办？' },
     ],
-    boundaries: [
-      '需核实表示通知原文未写明该项，请以学校或学院当期最新通知为准。',
-    ],
+    boundaries: ['需核实表示通知原文未写明该项，请以学校或学院当期最新通知为准。'],
   },
   project: {
     title: '我的项目',
@@ -120,15 +129,11 @@ export const moduleGuides: Record<ModuleGuideKey, ModuleGuide> = {
       '修改助手整理的内容，补充项目名称与成果位置。',
       '点击确认收录，正式存入我的经历。',
     ],
-    examples: [
-      { label: '记录进展', text: '做完了小车调试，我负责速度传感器标定。' },
-    ],
-    boundaries: [
-      '确认收录前请核对个人负责部分，避免把团队成果全部写成个人贡献。',
-    ],
+    examples: [{ label: '记录进展', text: '做完了小车调试，我负责速度传感器标定。' }],
+    boundaries: ['确认收录前请核对个人负责部分，避免把团队成果全部写成个人贡献。'],
   },
   experience: {
-    title: '我的经历',
+    title: '我的项目',
     subtitle: '存放确认过的经历，供申请反复勾选',
     steps: [
       '从我的项目选择已核对的内容确认收录。',
@@ -141,10 +146,18 @@ export const moduleGuides: Record<ModuleGuideKey, ModuleGuide> = {
   career: {
     title: '升学就业',
     subtitle: '从真实经历出发，深挖面试薄弱证据',
-    steps: ['填写目标岗位或院校方向，勾选已收录经历。', '直接进入模拟面试，也可上传简历或载入示例。', '查看五道题命中的简历薄弱点，逐题作答。', '对照四维评分、示范回答和二轮追问，回到陈述继续改进。'],
+    steps: [
+      '填写目标岗位或院校方向，勾选已收录经历。',
+      '直接进入模拟面试，也可上传简历或载入示例。',
+      '查看五道题命中的简历薄弱点，逐题作答。',
+      '对照四维评分、示范回答和二轮追问，回到陈述继续改进。',
+    ],
     example: '对照这份要求，我勾选的哪段经历能证明实验能力？还缺什么佐证材料？',
     examples: [
-      { label: '经历对标', text: '对照这份要求，我勾选的哪段经历能证明实验能力？还缺什么佐证材料？' },
+      {
+        label: '经历对标',
+        text: '对照这份要求，我勾选的哪段经历能证明实验能力？还缺什么佐证材料？',
+      },
     ],
     boundaries: ['没有可引用经历时，可先到我的项目记录并经本人确认后收录。'],
   },
@@ -166,7 +179,12 @@ export const moduleGuides: Record<ModuleGuideKey, ModuleGuide> = {
   groups: {
     title: '协作小组',
     subtitle: '找队友、共用资料，把团队成果与个人贡献分清',
-    steps: ['按场景浏览自己的小组，创建小组或凭编码申请加入。', '复制招募文案，把目标、缺口角色和加入方式说清楚。', '群聊记录整理成项目草稿，分开团队成果与本人行动。', '共享资料 READY 后用于智能问答，确认个人贡献后收录经历。'],
+    steps: [
+      '按场景浏览自己的小组，创建小组或凭编码申请加入。',
+      '复制招募文案，把目标、缺口角色和加入方式说清楚。',
+      '群聊记录整理成项目草稿，分开团队成果与本人行动。',
+      '共享资料 READY 后用于智能问答，确认个人贡献后收录经历。',
+    ],
     examples: [],
     boundaries: ['一个人也可以创建自己的专属课程组，不必等待同学加入。'],
   },
@@ -182,7 +200,7 @@ export const moduleGuides: Record<ModuleGuideKey, ModuleGuide> = {
       { label: '概念定义', text: '请解释知识库中「核心概念」的定义，并列出对应原文。' },
       { label: '资料对比', text: '对比知识库中两种方案的适用条件，并标注引用出处。' },
     ],
-    boundaries: ['这里用于完整的课程知识库问答；短材料追问可在我的大学的学习助手中进行。'],
+    boundaries: ['这里用于完整的课程知识库问答；短材料追问可在格物总览的学习助手中进行。'],
   },
   assistant: {
     title: 'AI 助手',
@@ -192,9 +210,7 @@ export const moduleGuides: Record<ModuleGuideKey, ModuleGuide> = {
       '输入想讨论的问题，回答会保存到当前会话。',
       '需要继续某个主题时，从左侧历史会话返回。',
     ],
-    examples: [
-      { label: '梳理思路', text: '帮我梳理这个选题的研究问题、方法和可能的创新点。' },
-    ],
+    examples: [{ label: '梳理思路', text: '帮我梳理这个选题的研究问题、方法和可能的创新点。' }],
     boundaries: [
       '独立 AI 助手适合自由讨论和会话管理。',
       '顶栏问助手用于学习模块内自动带上当前材料或实验参数。',

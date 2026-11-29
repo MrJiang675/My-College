@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BorderBeam from '@/components/ui/BorderBeam.vue'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -204,7 +205,7 @@ function exportHtml() {
   if (state.result)
     downloadBlob(
       new Blob([sandboxHtml(state.result.html)], { type: 'text/html;charset=utf-8' }),
-      'Argus-模拟实验.html',
+      '格物问津-模拟实验.html',
     )
 }
 async function copyCode() {
@@ -228,7 +229,7 @@ function exportRecords() {
       keys.map(cell).join(','),
       ...records.value.map((r) => keys.map((k) => cell(r[k])).join(',')),
     ].join('\r\n')
-  downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'Argus-仿真记录-非实测.csv')
+  downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), '格物问津-仿真记录-非实测.csv')
 }
 function adjust() {
   if (!feedback.value.trim()) return
@@ -384,6 +385,7 @@ onUnmounted(() => {
           ><button @click="builtin('formula')">改用内置公式画图器兜底</button>
         </div>
         <section v-if="busy" class="progress-stage" aria-live="polite">
+          <BorderBeam :active="busy" />
           <span class="spinner" />
           <h2>{{ status }}</h2>
           <p>
@@ -596,7 +598,7 @@ form input {
 }
 .primary {
   background: var(--brand-primary);
-  color: white;
+  color: var(--primary-foreground);
 }
 @media (max-width: 650px) {
   form {
@@ -658,7 +660,7 @@ form input {
 .study-left button[aria-pressed='true'],
 .study-right button[aria-pressed='true'] {
   background: var(--brand-primary);
-  color: white;
+  color: var(--primary-foreground);
 }
 .canvas-toolbar {
   display: flex;
@@ -731,7 +733,7 @@ form input {
   }
   .pane-tabs [aria-pressed='true'] {
     background: var(--brand-primary);
-    color: white;
+    color: var(--primary-foreground);
   }
   .layout-toggles {
     display: none;
@@ -740,5 +742,30 @@ form input {
   .study-left {
     margin-bottom: 14px;
   }
+}
+</style>
+
+<style scoped>
+.progress-stage {
+  position: relative;
+  overflow: hidden;
+  background: var(--card);
+  color: var(--card-foreground);
+  border-color: var(--border);
+}
+.study-left,
+.study-right,
+.comparison {
+  background: var(--card);
+  color: var(--card-foreground);
+  border-color: var(--border);
+  border-radius: var(--radius-xl);
+}
+.practice-lab button {
+  border-color: var(--border);
+}
+.practice-lab .primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
 }
 </style>

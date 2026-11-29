@@ -8,7 +8,7 @@ with sync_playwright() as p:
     page.on('pageerror', lambda e:errors.append(str(e)))
     page.route(BASE+'/api/**',lambda route:route.abort())
     page.goto(BASE+'/login')
-    page.get_by_role('button',name='评委免密一键体验 · 3 秒直达工作台',exact=True).click()
+    page.get_by_role('button',name='评委免密一键体验（3 秒直达）',exact=True).click()
     page.wait_for_url('**/preview?module=practice&offline=1')
     assert page.locator('nav a.active').inner_text()=='模拟实验'
     for model in ['rc','beam','normal','damped','projectile','power','binomial']:

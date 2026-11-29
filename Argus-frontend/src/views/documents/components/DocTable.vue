@@ -106,12 +106,22 @@ function uploaderName(doc: DocumentItem): string {
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                     <path
                       d="M14 2H7C5.89543 2 5 2.89543 5 4V20C5 21.1046 5.89543 22 7 22H17C18.1046 22 19 21.1046 19 20V7L14 2Z"
-                      stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
-                    <path d="M14 2V7H19" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M14 2V7H19"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linejoin="round"
+                    />
                   </svg>
                 </div>
                 <span class="doc-table__name" :title="doc.fileName">{{ doc.fileName }}</span>
-                <span v-if="doc.fileExt" class="doc-table__ext">{{ doc.fileExt.toUpperCase() }}</span>
+                <span v-if="doc.fileExt" class="doc-table__ext">{{
+                  doc.fileExt.toUpperCase()
+                }}</span>
               </div>
             </td>
             <td class="doc-table__col-size">{{ formatFileSize(doc.fileSize) }}</td>
@@ -128,7 +138,12 @@ function uploaderName(doc: DocumentItem): string {
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
                   <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5" />
-                  <path d="M12 8V12M12 16H12.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                  <path
+                    d="M12 8V12M12 16H12.01"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                  />
                 </svg>
               </span>
             </td>
@@ -265,7 +280,9 @@ function uploaderName(doc: DocumentItem): string {
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .doc-table-card__retry-sm {
@@ -330,12 +347,33 @@ function uploaderName(doc: DocumentItem): string {
   background: var(--surface-subtle);
 }
 
-.doc-table__col-name { min-width: 240px; }
-.doc-table__col-size { width: 80px; white-space: nowrap; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; color: var(--text-secondary); }
-.doc-table__col-status { width: 150px; }
-.doc-table__col-uploader { width: 110px; color: var(--text-secondary); }
-.doc-table__col-time { width: 160px; white-space: nowrap; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; color: var(--text-secondary); }
-.doc-table__col-actions { width: 250px; }
+.doc-table__col-name {
+  min-width: 240px;
+}
+.doc-table__col-size {
+  width: 80px;
+  white-space: nowrap;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+.doc-table__col-status {
+  width: 150px;
+}
+.doc-table__col-uploader {
+  width: 110px;
+  color: var(--text-secondary);
+}
+.doc-table__col-time {
+  width: 160px;
+  white-space: nowrap;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+.doc-table__col-actions {
+  width: 250px;
+}
 
 .doc-table__file {
   display: flex;
@@ -450,7 +488,31 @@ function uploaderName(doc: DocumentItem): string {
 }
 
 @media (max-width: 640px) {
-  .doc-table-card__head { padding: 16px 18px 12px; }
-  .doc-table-card__notice { padding: 10px 18px; }
+  .doc-table-card__head {
+    padding: 16px 18px 12px;
+  }
+  .doc-table-card__notice {
+    padding: 10px 18px;
+  }
+}
+</style>
+
+<style scoped>
+:deep(.el-table) {
+  --el-table-bg-color: var(--card);
+  --el-table-tr-bg-color: var(--card);
+  --el-table-header-bg-color: var(--muted);
+  --el-table-header-text-color: var(--muted-foreground);
+  --el-table-text-color: var(--card-foreground);
+  --el-table-border-color: var(--border);
+  --el-table-row-hover-bg-color: var(--accent);
+  border-radius: var(--radius-xl);
+}
+:deep(.el-table .cell) {
+  padding: 12px 16px;
+  font-size: 13px;
+}
+:deep(.el-tag) {
+  border-radius: 999px;
 }
 </style>

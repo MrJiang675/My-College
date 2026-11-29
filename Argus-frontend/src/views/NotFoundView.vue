@@ -67,3 +67,5 @@ const router = useRouter()
   background: var(--brand-primary-light);
 }
 </style>
+
+<style scoped>.nf-btn,.nf-btn:hover{background:var(--primary);color:var(--primary-foreground)}</style>

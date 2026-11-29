@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SpotlightCard from '@/components/ui/SpotlightCard.vue'
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'vue-router'
@@ -163,12 +164,17 @@ const examples = [
         <p>7 套经典学科实验 · 免登录 · 本地确定性计算</p>
       </header>
       <div class="experiment-cards">
-        <button v-for="item in experimentPlugins" :key="item.id" @click="builtin(item.id)">
+        <SpotlightCard
+          as="button"
+          v-for="item in experimentPlugins"
+          :key="item.id"
+          @click="builtin(item.id)"
+        >
           <small>{{ item.discipline }}</small
           ><strong>{{ item.name }}</strong
           ><span>{{ item.parameterSchema.map((p) => p.name).join(' / ') }}</span
           ><b>打开实验 →</b>
-        </button>
+        </SpotlightCard>
       </div>
     </section>
     <h2 class="custom-title">或让 AI 生成专属实验</h2>
@@ -194,7 +200,7 @@ const examples = [
         @drop.prevent="upload($event.dataTransfer?.files[0])"
       >
         <b>上传文件 / 截图</b>
-        <p>PDF / DOCX / TXT / MD / 图片，支持拖拽与 Ctrl+V 截图</p>
+        <p>PDF / DOCX / TXT / MD / 图片，支持拖拽与 <kbd class="ui-kbd">Ctrl+V</kbd> 截图</p>
         <input
           ref="input"
           hidden
@@ -466,5 +472,41 @@ summary {
   .experiment-cards {
     grid-template-columns: 1fr;
   }
+}
+</style>
+
+<style scoped>
+.setup-card,
+.featured {
+  background: var(--card);
+  color: var(--card-foreground);
+  border-color: var(--border);
+  border-radius: var(--radius-xl);
+}
+.experiment-cards button {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: none;
+}
+.experiment-cards small {
+  display: inline-flex;
+  align-self: start;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  padding: 4px 8px;
+  border-radius: 999px;
+}
+.practice-setup button {
+  color: var(--card-foreground);
+}
+.practice-setup .primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.material {
+  background: var(--muted);
+  border-color: var(--input);
 }
 </style>

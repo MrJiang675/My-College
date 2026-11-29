@@ -44,7 +44,7 @@ async function load() {
 onMounted(load)
 defineExpose({ reload: load })
 async function copyInvite(group: GroupItem) {
-  const text = `【校园组队】${group.groupName}\n${group.description || '目标与缺口角色待组长补充'}\n加入方式：在 Argus 协作小组选择“通过邀请加入”，输入小组编码 ${group.groupCode} 提交申请，由组长审核。\n请先沟通分工与时间安排，再确认加入。`
+  const text = `【校园组队】${group.groupName}\n${group.description || '目标与缺口角色待组长补充'}\n加入方式：在 格物问津 协作小组选择“通过邀请加入”，输入小组编码 ${group.groupCode} 提交申请，由组长审核。\n请先沟通分工与时间安排，再确认加入。`
   try {
     await navigator.clipboard.writeText(text)
     message.value = '已复制招人/邀请文案，可发到班级群。'

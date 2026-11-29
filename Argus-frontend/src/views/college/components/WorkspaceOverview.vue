@@ -1,10 +1,25 @@
 <script setup lang="ts">
+import NumberTicker from '@/components/ui/NumberTicker.vue'
+withDefaults(
+  defineProps<{ profileCompletion?: number; materialCount?: number; entryCount?: number }>(),
+  { profileCompletion: 0, materialCount: 0, entryCount: 0 },
+)
 const visible = defineModel<boolean>()
 const emit = defineEmits<{ dismiss: [permanent: boolean] }>()
 </script>
 <template>
-  <el-dialog v-model="visible" title="30 秒看懂 Argus" width="560px" append-to-body>
+  <el-dialog
+    v-model="visible"
+    title="30 秒看懂 格物问津"
+    width="min(560px, calc(100vw - 24px))"
+    append-to-body
+  >
     <div class="overview">
+      <div class="overview-metrics">
+        <div><small>档案完善度</small><NumberTicker :value="profileCompletion" suffix="%" /></div>
+        <div><small>材料页</small><NumberTicker :value="materialCount" /></div>
+        <div><small>个人经历</small><NumberTicker :value="entryCount" /></div>
+      </div>
       <p class="overview__intro">不用一次学会所有功能，沿着一条路径就能开始。</p>
       <ol>
         <li>

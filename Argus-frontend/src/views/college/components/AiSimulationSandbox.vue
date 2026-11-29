@@ -74,3 +74,11 @@ onUnmounted(() => window.removeEventListener('message', message))
   color-scheme: light dark;
 }
 </style>
+
+<style scoped>
+.sim-frame {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xs);
+}
+</style>

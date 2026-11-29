@@ -63,7 +63,7 @@ watch(
 </script>
 
 <template>
-  <div class="atx">
+  <div class="atx ui-scroll-fade">
     <!-- Sticky header -->
     <header class="atx__head">
       <div class="atx__head-left">
@@ -105,7 +105,16 @@ watch(
       type="button"
       @click="scrollToBottom(true)"
     >
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <svg
+        width="13"
+        height="13"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
         <line x1="12" y1="5" x2="12" y2="19" />
         <polyline points="19 12 12 19 5 12" />
       </svg>
@@ -246,7 +255,9 @@ watch(
 }
 
 @keyframes atx-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Scroll-to-bottom */
@@ -272,8 +283,14 @@ watch(
 }
 
 @keyframes fade-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .atx__scroll-btn:hover {
@@ -289,10 +306,24 @@ watch(
     padding: 13px 12px 11px;
   }
 
-  .atx__head-left { width: 100%; }
-  .atx__title { max-width: 100%; white-space: normal; line-height: 1.45; overflow-wrap: anywhere; }
-  .atx__title-pulse { margin-top: 6px; }
-  .atx__head-right { width: 100%; }
-  .atx__scroll-btn { right: 12px; bottom: 12px; }
+  .atx__head-left {
+    width: 100%;
+  }
+  .atx__title {
+    max-width: 100%;
+    white-space: normal;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .atx__title-pulse {
+    margin-top: 6px;
+  }
+  .atx__head-right {
+    width: 100%;
+  }
+  .atx__scroll-btn {
+    right: 12px;
+    bottom: 12px;
+  }
 }
 </style>

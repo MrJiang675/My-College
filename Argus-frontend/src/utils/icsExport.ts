@@ -40,7 +40,7 @@ export function buildCalendar(items: CalendarDeadline[], now = new Date()): stri
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Argus//Campus Actions//ZH',
+    'PRODID:-//格物问津//Campus Actions//ZH',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
   ]
@@ -89,7 +89,7 @@ export function exportCalendar(items: CalendarDeadline[]) {
   )
   const link = document.createElement('a')
   link.href = url
-  link.download = 'Argus-通知行动日历.ics'
+  link.download = '格物问津-通知行动日历.ics'
   link.click()
   URL.revokeObjectURL(url)
 }

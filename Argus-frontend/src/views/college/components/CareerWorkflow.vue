@@ -372,3 +372,63 @@ h3 {
   }
 }
 </style>
+
+<style scoped>
+.panel {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: none;
+}
+.steps {
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  background: var(--muted);
+  border-radius: var(--radius-lg);
+  overflow-x: auto;
+}
+.steps button {
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--muted-foreground);
+  padding: 10px 14px;
+}
+.steps button[aria-current='step'],
+.steps .active {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.body {
+  padding: 24px;
+}
+.prepare-grid {
+  gap: 24px;
+}
+.summary {
+  border-left: 3px solid var(--primary);
+}
+.yellow {
+  background: var(--status-warning-bg);
+  color: var(--status-warning);
+}
+.red {
+  background: var(--status-error-bg);
+  color: var(--status-error);
+}
+@media (max-width: 600px) {
+  .body {
+    padding: 16px;
+  }
+  .steps {
+    flex-wrap: wrap;
+  }
+}
+</style>

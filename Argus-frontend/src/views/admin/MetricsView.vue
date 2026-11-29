@@ -866,3 +866,5 @@ onMounted(() => {
   }
 }
 </style>
+
+<style scoped>.rank-badge--gold,.rank-badge--silver{background:var(--primary);color:var(--primary-foreground)}</style>

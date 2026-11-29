@@ -6,9 +6,10 @@ export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
   const apiProxyTarget = env.VITE_DEV_PROXY_TARGET || 'http://localhost:10001'
   const configuredBaseUrl = env.VITE_API_BASE_URL?.trim()
-  let apiBaseUrl = command === 'serve' && (configuredBaseUrl === undefined || configuredBaseUrl === '/api')
-    ? '/api'
-    : ''
+  let apiBaseUrl =
+    command === 'serve' && (configuredBaseUrl === undefined || configuredBaseUrl === '/api')
+      ? '/api'
+      : ''
 
   if (configuredBaseUrl && !(command === 'serve' && configuredBaseUrl === '/api')) {
     let endpoint: URL
@@ -36,6 +37,25 @@ export default defineConfig(({ command, mode }) => {
       'import.meta.env.VITE_API_BASE_URL': JSON.stringify(apiBaseUrl),
     },
     plugins: [vue()],
+    // Split UI dependencies rather than increasing the chunk warning threshold.
+    build: {
+      rolldownOptions: {
+        output: {
+          strictExecutionOrder: true,
+          codeSplitting: {
+            includeDependenciesRecursively: false,
+            groups: [
+              {
+                name: 'vue-core',
+                test: /node_modules[\\/](@vue|vue|pinia|vue-router)[\\/]/,
+                priority: 100,
+              },
+              { name: 'vendor', test: /node_modules/, maxSize: 350000, priority: 10 },
+            ],
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import DemoGuestButton from "@/components/DemoGuestButton.vue"
+import DemoGuestButton from '@/components/DemoGuestButton.vue'
 import { ref, reactive, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
@@ -41,22 +41,25 @@ function openExperienceForm() {
   nextTick(() => experienceInput.value?.focus())
 }
 
-watch(() => props.visible, async (val) => {
-  if (val) {
-    showExperience.value = props.initialExperience ?? false
-    if (showExperience.value) {
-      await nextTick()
-      experienceInput.value?.focus()
+watch(
+  () => props.visible,
+  async (val) => {
+    if (val) {
+      showExperience.value = props.initialExperience ?? false
+      if (showExperience.value) {
+        await nextTick()
+        experienceInput.value?.focus()
+      }
+    } else {
+      errorMsg.value = ''
+      experienceError.value = ''
+      loginForm.loginId = ''
+      loginForm.password = ''
+      experienceForm.username = ''
+      showExperience.value = false
     }
-  } else {
-    errorMsg.value = ''
-    experienceError.value = ''
-    loginForm.loginId = ''
-    loginForm.password = ''
-    experienceForm.username = ''
-    showExperience.value = false
-  }
-})
+  },
+)
 
 async function handleLogin() {
   if (!loginForm.loginId.trim() || !loginForm.password?.trim()) {
@@ -113,73 +116,81 @@ async function handleExperienceLogin() {
 </script>
 
 <template>
-  <Teleport to="body"><el-dialog append-to-body :z-index="2500"
-    :model-value="visible"
-    :show-close="true"
-    :close-on-click-modal="false"
-    :close-on-press-escape="false"
-    width="min(420px, calc(100vw - 32px))"
-    top="15vh"
-    @update:model-value="(val: boolean) => emit('update:visible', val)"
+  <Teleport to="body"
+    ><el-dialog
+      append-to-body
+      :z-index="2500"
+      :model-value="visible"
+      :show-close="true"
+      :close-on-click-modal="false"
+      :close-on-press-escape="false"
+      width="min(420px, calc(100vw - 32px))"
+      top="15vh"
+      @update:model-value="(val: boolean) => emit('update:visible', val)"
+    >
+      <template #header>
+        <div class="modal-header">
+          <h2>欢迎回来</h2>
+          <p>格物问津 · 大学生一站式工作台</p>
+        </div>
+      </template>
+
+      <DemoGuestButton />
+      <form class="modal-form" @submit.prevent="handleLogin">
+        <div class="input-group">
+          <label>登录标识</label>
+          <input
+            v-model="loginForm.loginId"
+            type="text"
+            placeholder="用户名或邮箱"
+            autocomplete="username"
+          />
+        </div>
+        <div class="input-group">
+          <label>密码</label>
+          <input
+            ref="passwordInput"
+            v-model="loginForm.password"
+            type="password"
+            placeholder="输入密码"
+            autocomplete="current-password"
+          />
+        </div>
+        <p v-if="errorMsg" class="form-error">{{ errorMsg }}</p>
+        <button type="submit" class="btn-submit" :disabled="loading">
+          <span v-if="!loading">登录</span>
+          <span v-else>登录中...</span>
+        </button>
+      </form>
+
+      <button type="button" class="btn-experience" :disabled="loading" @click="openExperienceForm">
+        体验用户
+      </button>
+
+      <form
+        v-if="showExperience"
+        class="modal-form experience-form"
+        @submit.prevent="handleExperienceLogin"
+      >
+        <div class="input-group">
+          <label>体验用户名</label>
+          <input
+            ref="experienceInput"
+            v-model="experienceForm.username"
+            type="text"
+            placeholder="输入一个用户名"
+            autocomplete="username"
+          />
+        </div>
+        <p class="experience-hint">无需注册和密码，输入用户名即可直接进入。</p>
+        <p v-if="experienceError" class="form-error">{{ experienceError }}</p>
+        <button type="submit" class="btn-submit" :disabled="loading">
+          <span v-if="!loading">进入体验</span>
+          <span v-else>登录中...</span>
+        </button>
+      </form>
+    </el-dialog></Teleport
   >
-    <template #header>
-      <div class="modal-header">
-        <h2>欢迎回来</h2>
-        <p>登录Argus 学生工作台</p>
-      </div>
-    </template>
-
-    <DemoGuestButton />
-    <form class="modal-form" @submit.prevent="handleLogin">
-      <div class="input-group">
-        <label>登录标识</label>
-        <input
-          v-model="loginForm.loginId"
-          type="text"
-          placeholder="用户名或邮箱"
-          autocomplete="username"
-        />
-      </div>
-      <div class="input-group">
-        <label>密码</label>
-        <input
-          ref="passwordInput"
-          v-model="loginForm.password"
-          type="password"
-          placeholder="输入密码"
-          autocomplete="current-password"
-        />
-      </div>
-      <p v-if="errorMsg" class="form-error">{{ errorMsg }}</p>
-      <button type="submit" class="btn-submit" :disabled="loading">
-        <span v-if="!loading">登录</span>
-        <span v-else>登录中...</span>
-      </button>
-    </form>
-
-    <button type="button" class="btn-experience" :disabled="loading" @click="openExperienceForm">
-      体验用户
-    </button>
-
-    <form v-if="showExperience" class="modal-form experience-form" @submit.prevent="handleExperienceLogin">
-      <div class="input-group">
-        <label>体验用户名</label>
-        <input
-          ref="experienceInput"
-          v-model="experienceForm.username"
-          type="text"
-          placeholder="输入一个用户名"
-          autocomplete="username"
-        />
-      </div>
-      <p class="experience-hint">无需注册和密码，输入用户名即可直接进入。</p>
-      <p v-if="experienceError" class="form-error">{{ experienceError }}</p>
-      <button type="submit" class="btn-submit" :disabled="loading">
-        <span v-if="!loading">进入体验</span>
-        <span v-else>登录中...</span>
-      </button>
-    </form>
-  </el-dialog></Teleport>
 </template>
 
 <style scoped>
@@ -257,7 +268,9 @@ async function handleExperienceLogin() {
   font-family: inherit;
   color: var(--text-primary);
   background: var(--surface-white);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
   outline: none;
 }
 .input-group input::placeholder {

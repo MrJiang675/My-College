@@ -290,7 +290,7 @@ function backup() {
       ],
       { type: 'application/json' },
     ),
-    'Argus-通知材料项目.json',
+    '格物问津-通知材料项目.json',
   )
 }
 async function restore(e: Event) {
@@ -343,7 +343,7 @@ async function pack() {
         .join('\n')
     downloadBlob(
       await makeZip([...entries, { name: '提交前核对清单.md', data: checklist }]),
-      'Argus-提交材料.zip',
+      '格物问津-提交材料.zip',
     )
     message.value = '已在本机打包，请按原通知自行提交。'
   } catch (e) {
@@ -447,9 +447,12 @@ function fix(r: MaterialRequirement) {
     </header>
     <nav class="steps" aria-label="通知办理步骤">
       <button :aria-current="view === 1 ? 'step' : undefined" @click="go(1)">
-        ① 综合分析 · ② 核资格 · ③ 看机会</button
-      ><button :aria-current="view === 2 ? 'step' : undefined" @click="go(2)">④ 理清单</button
-      ><button :aria-current="view === 3 ? 'step' : undefined" @click="go(3)">⑤ 去办事</button>
+        01 贴通知 · 核资格 · 看机会</button
+      ><button :aria-current="view === 2 ? 'step' : undefined" @click="go(2)">
+        02 理清单 · 补材料</button
+      ><button :aria-current="view === 3 ? 'step' : undefined" @click="go(3)">
+        03 去办事 · 排进日历
+      </button>
     </nav>
     <section v-show="view === 1" id="notice-step-1" class="panel body">
       <h2>读通知，对要求</h2>
@@ -863,5 +866,93 @@ summary {
 .counts {
   font-size: 17px;
   margin: 12px 0;
+}
+</style>
+
+<style scoped>
+.panel,
+.notice-workflow article {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: none;
+}
+.steps {
+  gap: 8px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--muted);
+}
+.steps button {
+  flex: 1;
+  border: 0;
+  border-radius: var(--radius-md);
+  padding: 12px;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+.steps button[aria-current='step'] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.notice-workflow .primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.conclusions .GREEN,
+.green {
+  color: var(--status-ready);
+  background: var(--status-ready-bg);
+}
+.conclusions .YELLOW,
+.yellow {
+  color: var(--status-warning);
+  background: var(--status-warning-bg);
+}
+.conclusions .RED,
+.red {
+  color: var(--status-error);
+  background: var(--status-error-bg);
+}
+.conclusions article {
+  padding: 15px;
+  border-left-width: 3px;
+}
+.notice-workflow li {
+  animation: action-in 0.35s ease both;
+}
+.notice-workflow li:nth-child(2) {
+  animation-delay: 50ms;
+}
+.notice-workflow li:nth-child(3) {
+  animation-delay: 100ms;
+}
+.notice-workflow li:nth-child(4) {
+  animation-delay: 150ms;
+}
+@keyframes action-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notice-workflow li {
+    animation: none;
+  }
+}
+@media (max-width: 600px) {
+  .steps {
+    flex-direction: column;
+  }
+  .steps button {
+    text-align: left;
+  }
 }
 </style>

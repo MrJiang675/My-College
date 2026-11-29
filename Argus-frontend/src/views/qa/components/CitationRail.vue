@@ -24,7 +24,17 @@ function formatScore(score: number | null | undefined): string {
   <section class="citation-rail" aria-label="引用来源">
     <header class="citation-rail__head">
       <div class="citation-rail__title">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
           <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
           <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
         </svg>
@@ -39,7 +49,18 @@ function formatScore(score: number | null | undefined): string {
           :aria-expanded="expanded"
           @click="expanded = !expanded"
         >
-          <svg :class="{ 'is-open': expanded }" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg
+            :class="{ 'is-open': expanded }"
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
             <polyline points="6 9 12 15 18 9" />
           </svg>
           {{ expanded ? '收起资料原文' : '核对资料原文' }}
@@ -47,7 +68,9 @@ function formatScore(score: number | null | undefined): string {
       </el-tooltip>
     </header>
 
-    <p v-if="!expanded" class="citation-rail__hint">共 {{ citations.length }} 份资料，展开核对答案依据。</p>
+    <p v-if="!expanded" class="citation-rail__hint">
+      共 {{ citations.length }} 份资料，展开核对答案依据。
+    </p>
 
     <div v-else class="citation-rail__list">
       <details
@@ -58,8 +81,21 @@ function formatScore(score: number | null | undefined): string {
         <summary class="citation-rail__summary">
           <span class="citation-rail__index">{{ String(idx + 1).padStart(2, '0') }}</span>
           <span class="citation-rail__filename" :title="cite.fileName">{{ cite.fileName }}</span>
-          <span v-if="formatScore(cite.score)" class="citation-rail__score">{{ formatScore(cite.score) }}</span>
-          <svg class="citation-rail__chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <span v-if="formatScore(cite.score)" class="citation-rail__score">{{
+            formatScore(cite.score)
+          }}</span>
+          <svg
+            class="citation-rail__chevron"
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
             <polyline points="6 9 12 15 18 9" />
           </svg>
         </summary>
@@ -68,7 +104,9 @@ function formatScore(score: number | null | undefined): string {
           <p v-if="cite.snippet" class="citation-rail__snippet">{{ cite.snippet }}</p>
           <p v-else class="citation-rail__snippet is-muted">暂无片段摘要</p>
           <div class="citation-rail__foot">
-            <span v-if="cite.chunkIndex !== null" class="citation-rail__chunk">片段 #{{ cite.chunkIndex }}</span>
+            <span v-if="cite.chunkIndex !== null" class="citation-rail__chunk"
+              >片段 #{{ cite.chunkIndex }}</span
+            >
             <button
               v-if="cite.documentId !== null"
               class="citation-rail__inspect"
@@ -76,7 +114,17 @@ function formatScore(score: number | null | undefined): string {
               @click="emit('inspect', cite)"
             >
               查看原文
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg
+                width="11"
+                height="11"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
                 <line x1="7" y1="17" x2="17" y2="7" />
                 <polyline points="7 7 17 7 17 17" />
               </svg>
@@ -309,6 +357,33 @@ function formatScore(score: number | null | undefined): string {
     grid-row: 1 / span 2;
   }
 
-  .citation-rail__body { padding-left: 11px; }
+  .citation-rail__body {
+    padding-left: 11px;
+  }
+}
+</style>
+
+<style scoped>
+.citation-rail__card {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.citation-rail__index,
+.citation-rail__count {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  border-radius: 6px;
+}
+.citation-rail__snippet {
+  background: var(--muted);
+  color: var(--card-foreground);
+  border-left: 3px solid var(--primary);
+  padding: 12px;
+  line-height: 1.8;
+}
+.citation-rail__filename {
+  color: var(--card-foreground);
 }
 </style>
