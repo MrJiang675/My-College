@@ -11,8 +11,18 @@ public class DeepSeekProperties {
     private String visionModel="deepseek-flash";
     private String simulationModel="deepseek-flash";
     private String simulationThinkingLevel="low";
+    private String simulationDeepModel="deepseek-v4-pro";
+    private boolean simulationThinkingParametersEnabled=true;
+    private boolean simulationImageInputEnabled=false;
+    public String getSimulationDeepModel(){return simulationDeepModel;}
+    public void setSimulationDeepModel(String v){simulationDeepModel=v;}
+    public boolean isSimulationThinkingParametersEnabled(){return simulationThinkingParametersEnabled;}
+    public void setSimulationThinkingParametersEnabled(boolean v){simulationThinkingParametersEnabled=v;}
+    public boolean isSimulationImageInputEnabled(){return simulationImageInputEnabled;}
+    public void setSimulationImageInputEnabled(boolean v){simulationImageInputEnabled=v;}
+
     private int connectTimeoutSeconds=10;
-    private int readTimeoutSeconds=90;
+    private int readTimeoutSeconds=150;
     private int simulationMaxTokens=8192;
     private int simulationMaxConcurrent=3;
     public String getApiKey(){return apiKey;}

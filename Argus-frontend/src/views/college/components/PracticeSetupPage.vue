@@ -1,12 +1,21 @@
 <script setup lang="ts">
 import SpotlightCard from '@/components/ui/SpotlightCard.vue'
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, nextTick, onMounted, onUnmounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'vue-router'
 import http, { extractApiError } from '@/api/http'
 import { usePracticeSession, hasPracticeInput } from '../usePracticeSession'
 import { experimentPlugins, type BuiltinKind, defaultModel } from '../models'
 const props = defineProps<{ preview?: boolean }>()
+const errorPanel = ref<HTMLElement>()
+async function showError(message: string) {
+  error.value = message
+  await nextTick()
+  errorPanel.value?.scrollIntoView({
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    block: 'center',
+  })
+}
 const needsLogin = ref(false),
   auth = useAuthStore()
 const state = usePracticeSession(),
@@ -107,19 +116,29 @@ function clear() {
   state.draft.materialText = undefined
 }
 async function submit() {
+  if (busy.value) return
   error.value = ''
   if (!hasPracticeInput(state.draft)) {
-    error.value = '请先写下想做的实验，或上传一份实验材料'
+    await showError('请先写下想做的实验，或上传一份实验材料')
     return
   }
-  if (props.preview || !auth.isAuthenticated) {
+  if (props.preview || !auth.isAuthenticated || auth.accessToken === 'local-demo-token') {
     needsLogin.value = true
-    error.value = 'AI 自定义生成需要后端与登录态，你可以先体验完整的内置实验。'
+    await showError(
+      'AI 自定义生成需要真实登录态，你可以先体验上方 7 套内置实验，或登录后开启 AI 生成。',
+    )
     return
   }
   state.mode = 'ai'
   state.result = undefined
-  await router.push('/app/college/practice/lab')
+  busy.value = true
+  try {
+    await router.push({ path: '/app/college/practice/lab', query: {} })
+  } catch {
+    await showError('暂时无法进入实验台，请重试或先使用内置实验')
+  } finally {
+    busy.value = false
+  }
 }
 function builtin(kind: BuiltinKind = 'rc') {
   state.mode = 'builtin'
@@ -227,7 +246,7 @@ const examples = [
           >图片在本机压缩后直接发给 DeepSeek 看图；文本文件使用正文提取，不保存到工作台。</small
         >
       </section>
-      <p v-if="error" role="alert" class="error">{{ error }}</p>
+      <p ref="errorPanel" v-if="error" role="alert" class="error">{{ error }}</p>
       <div v-if="needsLogin" class="examples">
         <button type="button" @click="builtin()">体验 7 套内置交互式模拟实验</button
         ><RouterLink to="/login">前往登录开启 AI 自定义生成 →</RouterLink>
@@ -238,7 +257,9 @@ const examples = [
             <option value="fast">快速生成</option>
             <option value="deep">深度推导</option>
           </select></label
-        ><button class="primary" :disabled="busy">生成模拟实验 →</button>
+        ><button type="submit" class="primary" :disabled="busy">
+          {{ busy ? '正在处理，请稍候…' : '生成模拟实验 →' }}
+        </button>
       </footer>
     </form>
     <div class="examples">

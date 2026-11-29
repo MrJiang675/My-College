@@ -25,38 +25,64 @@ export async function simulateStream(
   token: string,
   onEvent: (e: SimulationEvent) => void,
   signal: AbortSignal,
+  timeoutMs = 210000,
 ) {
-  const response = await authenticatedFetch('/college/practice/simulate-stream', token, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-    signal,
-  })
-  if (!response.ok) {
-    let message = '生成失败，请重试'
-    try {
-      message = (await response.json()).message || message
-    } catch {}
-    throw Error(message)
-  }
-  if (!response.body) throw Error('未收到流式响应')
-  const reader = response.body.getReader(),
-    decoder = new TextDecoder()
-  let buffer = '',
-    terminal = false
-  function frame(raw: string) {
-    let event = '',
-      data = ''
-    for (const line of raw.split('\n')) {
-      if (line.startsWith('event:')) event = line.slice(6).trim()
-      if (line.startsWith('data:')) data += line.slice(5).trimStart() + '\n'
-    }
-    if (!data.trim() || !['status', 'delta', 'done', 'error'].includes(event)) return
-    const parsed = JSON.parse(data)
-    if (event === 'done' || event === 'error') terminal = true
-    onEvent({ event: event as SimulationEvent['event'], data: parsed })
-  }
+  const connection = new AbortController()
+  let timedOut = false
+  const abort = () => connection.abort()
+  signal.addEventListener('abort', abort, { once: true })
+  if (signal.aborted) abort()
+  const timer = setTimeout(() => {
+    timedOut = true
+    connection.abort()
+  }, timeoutMs)
+  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
   try {
+    const response = await authenticatedFetch('/college/practice/simulate-stream', token, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: connection.signal,
+    })
+    if (!response.ok || !response.headers.get('Content-Type')?.includes('text/event-stream')) {
+      let message =
+        response.status === 401 || response.status === 403
+          ? '登录状态失效或没有访问权限，请重新登录'
+          : '请检查后端服务、模型配置及反向代理，或稍后重试'
+      try {
+        const data = await response.json()
+        if (typeof data.message === 'string') message = data.message.slice(0, 500)
+      } catch {
+        /* HTML 502/504 is not a JSON error response. */
+      }
+      throw Error(
+        `AI 实验生成失败（HTTP ${response.status}）：${message}${response.ok ? '；服务未返回 text/event-stream' : ''}`,
+      )
+    }
+    if (!response.body) throw Error('未收到流式响应，请检查后端与反向代理')
+    reader = response.body.getReader()
+    const decoder = new TextDecoder()
+    let buffer = '',
+      terminal = false
+    function frame(raw: string) {
+      let event = '',
+        data = ''
+      for (const line of raw.split('\n')) {
+        if (line.startsWith('event:')) event = line.slice(6).trim()
+        if (line.startsWith('data:')) data += line.slice(5).trimStart() + '\n'
+      }
+      if (!data.trim() || !['status', 'delta', 'done', 'error'].includes(event)) return
+      let parsed: Record<string, unknown>
+      try {
+        parsed = JSON.parse(data)
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw Error()
+      } catch {
+        console.warn('AI 模拟实验收到格式错误的流式事件，已停止连接')
+        throw Error('AI 实验流式数据格式异常，请重试；若持续发生，请检查代理与服务端 SSE 输出')
+      }
+      if (event === 'done' || event === 'error') terminal = true
+      onEvent({ event: event as SimulationEvent['event'], data: parsed })
+    }
     while (!terminal) {
       const { done, value } = await reader.read()
       buffer += decoder.decode(value, { stream: !done }).replace(/\r/g, '')
@@ -73,8 +99,20 @@ export async function simulateStream(
       }
     }
     if (!terminal && !signal.aborted) throw Error('连接提前中断，请重新生成或使用内置模型')
+  } catch (cause) {
+    if (timedOut) throw Error('AI 实验生成超时，连接已停止。请简化描述后重试，或使用内置实验')
+    const status = (cause as { response?: { status?: number } })?.response?.status
+    if (status)
+      throw Error(`AI 实验生成失败（HTTP ${status}）：登录验证或服务请求失败，请重新登录后重试`)
+    if (cause instanceof TypeError)
+      throw Error('无法连接 AI 实验服务，请检查网络、后端地址和代理配置后重试')
+    throw cause
   } finally {
-    await reader.cancel().catch(() => {})
+    clearTimeout(timer)
+    signal.removeEventListener('abort', abort)
+    await reader?.cancel().catch(() => {})
+    reader?.releaseLock()
+    connection.abort()
   }
 }
 export async function repairSimulation(

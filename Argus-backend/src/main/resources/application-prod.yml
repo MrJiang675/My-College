@@ -94,3 +94,9 @@ argus.vision.max-image-mb: ${ARGUS_VISION_MAX_IMAGE_MB:5}
 argus.vision.timeout-seconds: ${ARGUS_VISION_TIMEOUT_SECONDS:30}
 
 # DeepSeek 连接/模型/限额统一继承 application.yml 的 argus.deepseek，环境变量可覆盖。
+
+# 模拟实验：快速/深度模型独立覆盖，避免中转站模型映射与官方默认混用。
+argus.deepseek.simulation-model: ${DEEPSEEK_SIMULATION_MODEL:deepseek-flash}
+argus.deepseek.simulation-deep-model: ${DEEPSEEK_SIMULATION_DEEP_MODEL:deepseek-v4-pro}
+argus.deepseek.read-timeout-seconds: ${DEEPSEEK_READ_TIMEOUT_SECONDS:150}
+spring.mvc.async.request-timeout: ${ARGUS_MVC_ASYNC_TIMEOUT:210s}

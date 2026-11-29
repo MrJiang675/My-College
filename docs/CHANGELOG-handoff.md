@@ -96,3 +96,10 @@
 - 涉及文件：OpenAI Starter、DeepSeekApiConfiguration/Properties、默认 ChatModel 与各模块注入/JSON 选项/监控/视觉、application 与四套环境模板；仿真 service/controller/HTML 安全封装/提示词；simulation API、PracticeSetupPage/PracticeLabPage/AiSimulationSandbox、路由/导航与测试。完整列表见 deepseek-migration-practice-handoff.md。
 - 改动内容摘要：常规请求在同步/流式传输前强制关闭 thinking，修复 Spring AI 工具调用丢参数；独立仿真保留 low/high，可靠释放并发许可，完成 HTML 后才加载禁止联网的 opaque iframe；支持报错修复、记录/HTML 导出及七套确定性/公式兜底。
 - 对接注意事项：DEEPSEEK_API_KEY 负责生成/视觉，**ZHIPUAI_API_KEY 继续负责 embedding-2/1024维，不迁移 pgvector**；模型、基址、仿真限额环境变量见交接表。先后端再前端，无 compose/数据库迁移。本机真实生成8192预算曾截断，16000覆盖后完整；光学样例临界条件已通过真实修复接口校正，不把 AI 仿真等同真实实验。88后端测试、前端构建、10项Node、浏览器回归与真实供应商链路已核验。
+
+
+## [2026-11-29] AI 模拟实验流式诊断与完整生成修复
+- 改动动机: 生成过程缺少具体诊断和连接边界，快速模式强制思考；真实调用还暴露HTML达到token上限时无法完整输出。
+- 涉及文件: 后端college/DeepSeekProperties、DeepSeekSimulationController、DeepSeekSimulationService及两个测试；application.yml/application-prod.yml；practice_simulation.st；deploy/nginx.conf；前端api/simulation与PracticeSetupPage/PracticeLabPage、流式回归脚本；两份simulation-stream文档及真实沙盒截图。
+- 改动内容摘要: 独立快速/深度模型和兼容参数，HTTP错误脱敏及SSE思考状态、防缓冲、协调超时；前端校验/鉴权/清query/解析和错误重试；紧凑完整生成预算。编译、93项后端测试、前端构建/流式回归通过；本机真实上游霍尔实验完整生成并运行隔离画布。
+- 对接注意事项: 当前官方及实测deepseek-flash有效，未盲目回退附件旧模型；新增DEEPSEEK_SIMULATION_DEEP_MODEL、DEEPSEEK_SIMULATION_THINKING_PARAMETERS_ENABLED、DEEPSEEK_SIMULATION_IMAGE_INPUT_ENABLED、ARGUS_MVC_ASYNC_TIMEOUT；读超时默认150秒。Nginx模板需部署方合并并核验实际站点，未部署/未改compose。Key只从环境注入，详见simulation-stream-troubleshooting.md。
