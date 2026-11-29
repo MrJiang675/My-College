@@ -110,3 +110,10 @@
 - 涉及文件：认证Controller/Service/响应模型/过滤器、新DemoGuestMapper及XML与Lifecycle，sql/demo-guest.sql；TaskController/PublicNoticeFetcher；CollegeView和档案/通知/生涯/面试组件；恢复composable、字典及学习样例；对应回归测试。完整列表见 student-experience-refinement-2026-11-29.md。
 - 改动内容摘要：三个顶部入口；演示首次档案、省市全量学校；120秒恢复与30秒物理清理；四学科示范讲义与短词通识讲解；安全压缩抓取/取消/明确反馈；通知结构化证据排版；简历/经历/一句话快速对标并带入面试。
 - 对接注意事项：启用新版演示入口前必须执行sql/demo-guest.sql；沿用ARGUS_DEMO_GUEST_ENABLED；恢复令牌只存摘要且轮换。只清已登记演示账号，保留共享他人数据；外部MinIO/ES垃圾回收未纳入。Java编译与105测试通过；前端构建、lint和夹具交互验证通过；官网因本机保留地址DNS被拒，真实模型和正常公网环境仍需联调。详见专项交接。
+
+
+## [2026-11-29] AI模拟实验宽屏沉浸与公告列表引用
+- 改动动机：去掉内置模型和模式选择对AI入口的干扰，为画布释放宽度，修复公开来源引用后未能直达分析区的问题。
+- 涉及文件：实验需求/实验台/沙盒组件、DefaultLayout与路由，入口与说明文案；PublicNoticeFetcher、OpportunitiesPanel、CollegeView、NoticeActionDashboard，以及对应测试和截图。
+- 改动内容摘要：六张提示词、固定fast、meta沉浸布局、笔记/助教抽屉与退出取消；Page.links同站公告列表、点引用抓详情、自动填入聚焦、失败手动提交引导。
+- 对接注意事项：无新增SQL或环境变量；前后端同步更新。后端110项测试通过，前端检查与夹具交互通过；真实高校抓取在本机被保留地址DNS拦截，正常公网环境仍需复测。旧部署交付包未覆盖，详见immersive-lab-notice-handoff-2026-11-29.md。

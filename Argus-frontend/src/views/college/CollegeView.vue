@@ -9,17 +9,26 @@ function saveProfile() {
 }
 const materialTab = ref('upload')
 const uploader = ref<InstanceType<typeof MaterialFileUploader>>()
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, nextTick } from 'vue'
 import MarkdownContent from '@/components/MarkdownContent.vue'
 import PracticeSetupPage from './components/PracticeSetupPage.vue'
 import { moduleInputConfig } from '@/constants/moduleInputConfig'
 // 切换通知样例时清除上一份材料的来源标记。
 function loadNoticeScenario(source: string, name: string) {
-  page.value.source = source
+  page.value.source = source.slice(0, 16000)
+  page.value.noticeMaterials = []
+  page.value.noticeAnalysis = undefined
   page.value.sourceName = name
   page.value.sampleId = undefined
   page.value.sampleOriginal = undefined
 }
+const noticeDashboard = ref<InstanceType<typeof NoticeActionDashboard>>()
+async function fetchedNotice(source: string, name: string) {
+  loadNoticeScenario(source, name)
+  await nextTick()
+  noticeDashboard.value?.focusSource()
+}
+function focusNoticeSource() { noticeDashboard.value?.focusSource() }
 function switchNoticeProfile(college: string, grade: string) {
   state.value.dept = college
   state.value.grade = grade
@@ -146,11 +155,8 @@ const {
   matchingPreset,
   replayPreset,
   send,
-  notices,
   assistantOpen,
   assistantQuestion,
-  loadNotices,
-  useNotice,
   snapshot,
   saveBeforeInterview,
 } = useCollegeWorkspace(props)
@@ -253,9 +259,7 @@ watch([loaded,()=>auth.currentUser?.userId],()=>{if(loaded.value&&auth.currentUs
                   <span class="task-card__index">{{
                     String(Object.keys(names).indexOf(key) + 1).padStart(2, '0')
                   }}</span>
-                  <span v-if="['practice', 'opps', 'career'].includes(String(key))" class="ui-badge"
-                    >核心优势</span
-                  ><strong>{{ name }}</strong>
+                  <strong>{{ name }}</strong>
                   <small>{{ moduleGuides[key as ModuleGuideKey].subtitle }}</small>
                   <b aria-hidden="true">↗</b>
                 </RouterLink></SpotlightCard
@@ -311,12 +315,11 @@ watch([loaded,()=>auth.currentUser?.userId],()=>{if(loaded.value&&auth.currentUs
 
         <OpportunitiesPanel
           :mod="mod"
-          :notices="notices"
-          @load="loadNotices"
-          @use="useNotice"
-          @fetched="loadNoticeScenario"
+          @fetched="fetchedNotice"
+          @manual="focusNoticeSource"
         />
         <NoticeActionDashboard
+          ref="noticeDashboard"
           v-if="mod === 'opps'"
           v-model:materials="page.noticeMaterials"
           :source="page.source"

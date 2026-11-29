@@ -63,6 +63,7 @@ function askAssistant() {
 }
 
 // ── 侧边栏折叠 ──
+const immersiveLab = computed(() => route.meta.immersiveLab === true)
 const sidebarCollapsed = ref(window.matchMedia('(max-width: 768px)').matches)
 const compactMedia = window.matchMedia('(max-width: 768px)')
 function syncCompact(event: MediaQueryListEvent) {
@@ -254,10 +255,10 @@ function navigateTo(path: string) {
 </script>
 
 <template>
-  <div class="app-layout" :class="{ collapsed: sidebarCollapsed }">
+  <div class="app-layout" :class="{ collapsed: sidebarCollapsed, 'immersive-lab': immersiveLab }">
     <ContextualAssistantDrawer v-model:open="assistantVisible" />
     <!-- ── 侧边栏 ── -->
-    <aside class="sidebar">
+    <aside v-show="!immersiveLab" class="sidebar">
       <!-- Logo -->
       <div class="sidebar-brand" @click="navigateTo('/')">
         <div class="sidebar-brand__mark">
@@ -351,7 +352,7 @@ function navigateTo(path: string) {
       </div>
     </aside>
     <button
-      v-if="!sidebarCollapsed"
+      v-if="!sidebarCollapsed && !immersiveLab"
       type="button"
       class="sidebar-backdrop"
       aria-label="关闭导航菜单"
@@ -364,6 +365,7 @@ function navigateTo(path: string) {
       <header class="topbar">
         <div class="topbar-left">
           <button
+            v-if="!immersiveLab"
             class="btn-sidebar-toggle"
             :title="sidebarCollapsed ? '展开侧边栏' : '折叠侧边栏'"
             @click="toggleSidebar"
@@ -1299,3 +1301,5 @@ function navigateTo(path: string) {
   color: var(--card-foreground);
 }
 </style>
+
+<style scoped>.app-layout.immersive-lab .main-area{margin-left:0;width:100%;min-width:0}.app-layout.immersive-lab .main-content{padding:16px 24px;min-width:0}.app-layout.immersive-lab .topbar{display:none}@media(max-width:650px){.app-layout.immersive-lab .main-content{padding:16px}}</style>

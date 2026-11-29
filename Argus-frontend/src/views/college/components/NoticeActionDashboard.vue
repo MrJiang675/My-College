@@ -428,6 +428,15 @@ function fix(r: MaterialRequirement) {
       ?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
   )
 }
+function focusSource() {
+  view.value = 1
+  nextTick(() => {
+    const input = document.getElementById('notice-source-input') as HTMLTextAreaElement | null
+    input?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' })
+    input?.focus({ preventScroll: true })
+  })
+}
+defineExpose({ focusSource })
 </script>
 <template>
   <section class="notice-workflow" aria-label="通知防坑行动台">
@@ -471,7 +480,7 @@ function fix(r: MaterialRequirement) {
       </button>
     </nav>
     <section v-show="view === 1" id="notice-step-1" class="panel body">
-      <h2>读通知，对要求</h2>
+      <h2>读通知，写要求</h2>
       <h3>把通知粘进来或上传截图 / 附件</h3>
       <p>保留原来的换行，时间与材料对得更准。</p>
       <div class="row">
@@ -488,6 +497,7 @@ function fix(r: MaterialRequirement) {
           ref="uploader"
           @extracted="(text, name) => emit('load', text.slice(0, 16000), name)"
         /><textarea
+          id="notice-source-input"
           :value="source"
           aria-label="通知原文"
           rows="7"

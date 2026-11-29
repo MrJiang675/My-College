@@ -12,7 +12,6 @@ const login = ref(false)
       <div>
         <small>大学生一站式工作台</small>
         <p>
-          <NumberTicker :value="7" suffix=" 套经典实验" /> ·
           <NumberTicker :value="5" suffix=" 个核心入口" />
         </p>
         <h1>从你的问题，<br />开始今天的实践。</h1>

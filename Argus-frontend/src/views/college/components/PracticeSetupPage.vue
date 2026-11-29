@@ -1,11 +1,9 @@
 <script setup lang="ts">
-import SpotlightCard from '@/components/ui/SpotlightCard.vue'
 import { ref, nextTick, onMounted, onUnmounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'vue-router'
 import http, { extractApiError } from '@/api/http'
 import { usePracticeSession, hasPracticeInput } from '../usePracticeSession'
-import { experimentPlugins, type BuiltinKind, defaultModel } from '../models'
 const props = defineProps<{ preview?: boolean }>()
 const errorPanel = ref<HTMLElement>()
 async function showError(message: string) {
@@ -30,6 +28,7 @@ onUnmounted(() => {
   controller?.abort()
 })
 onMounted(async () => {
+  state.draft.reasoningMode = 'fast'
   if (props.preview) return
   try {
     const { data } = await http.get('/college/workspace')
@@ -124,32 +123,20 @@ async function submit() {
   }
   if (props.preview || !auth.isAuthenticated || auth.accessToken === 'local-demo-token') {
     needsLogin.value = true
-    await showError(
-      'AI 自定义生成需要真实登录态，你可以先体验上方 7 套内置实验，或登录后开启 AI 生成。',
-    )
+    await showError('请先登录或使用评委快速登录，再开启 AI 动态生成。')
     return
   }
+  state.draft.reasoningMode = 'fast'
   state.mode = 'ai'
   state.result = undefined
   busy.value = true
   try {
     await router.push({ path: '/app/college/practice/lab', query: {} })
   } catch {
-    await showError('暂时无法进入实验台，请重试或先使用内置实验')
+    await showError('暂时无法进入实验台，请重试')
   } finally {
     busy.value = false
   }
-}
-function builtin(kind: BuiltinKind = 'rc') {
-  state.mode = 'builtin'
-  state.model = defaultModel(kind)
-  router.push({
-    path:
-      props.preview || !auth.isAuthenticated
-        ? '/preview/practice/lab'
-        : '/app/college/practice/lab',
-    query: { modelId: kind },
-  })
 }
 function fillExample(e: { title: string; goal: string }) {
   state.draft.experimentName = e.title
@@ -157,16 +144,34 @@ function fillExample(e: { title: string; goal: string }) {
 }
 const examples = [
   {
-    title: '光学折射与全反射',
-    goal: '绘制入射光、折射光和全反射光路，可调整入射角与两侧折射率，显示临界角并记录数据点。',
+    discipline: '大学物理',
+    title: '霍尔效应测螺线管磁场',
+    goal: '展示可拖动霍尔探头和电流滑块的螺线管磁场动态分布，实时显示磁感应强度 B 与轴向位置关系曲线，并支持记录数据点。',
   },
   {
-    title: '简谐单摆与阻尼衰减',
-    goal: '展示单摆装置与角位移随时间曲线，可调摆长、重力和阻尼，支持开始暂停与记录数据点，标注小角度近似。',
+    discipline: '化学实验',
+    title: '酸碱滴定与 pH 动态曲线',
+    goal: '展示滴定管逐滴滴加动画、锥形瓶酚酞指示剂实时变色与 pH 随滴定体积变化曲线，标注等当点，支持调节酸碱浓度与体积并记录数据点。',
   },
   {
-    title: '示波器李萨如图形',
-    goal: '展示两路正弦信号的李萨如图形，可调频率比、相位差和振幅，显示实时读数并记录数据点。',
+    discipline: '波动光学',
+    title: '杨氏双缝干涉与光强分布',
+    goal: '展示双缝干涉光路与屏幕明暗条纹（颜色随波长实时变化），右侧同步绘制光强分布曲线，可调波长、缝距与屏距并记录条纹间距。',
+  },
+  {
+    discipline: '经典力学',
+    title: '阻尼受迫单摆与共振曲线',
+    goal: '展示单摆实时摆动动画、角位移随时间曲线与振幅-频率共振曲线，可调摆长、阻尼系数与驱动频率，支持暂停重置与记录数据点。',
+  },
+  {
+    discipline: '几何光学',
+    title: '光的折射、全反射与临界角',
+    goal: '绘制入射光、反射光与折射光实时光路，可拖动光线或滑动调节入射角及两侧折射率，自动计算并高亮全反射临界角，支持记录入射角与折射角数据点。',
+  },
+  {
+    discipline: '概率统计',
+    title: '高尔顿板与正态分布演化',
+    goal: '模拟小球穿过钉阵随机左右偏转下落的动态过程，底部柱状图实时统计落点频数并叠加理论正态分布曲线，可调层数、向右概率与下落速度并记录均值与方差。',
   },
 ]
 </script>
@@ -177,98 +182,79 @@ const examples = [
       <h1>你想做什么模拟实验？</h1>
       <p>先告诉我实验主题和想观察的模拟效果，或上传实验材料与截图，提交后进入专属模拟实验画面。</p>
     </header>
-    <section class="featured" aria-label="精选内置模拟实验">
-      <header>
-        <h2>先选一套，即点即玩</h2>
-        <p>7 套经典学科实验 · 免登录 · 本地确定性计算</p>
-      </header>
-      <div class="experiment-cards">
-        <SpotlightCard
-          as="button"
-          v-for="item in experimentPlugins"
-          :key="item.id"
-          @click="builtin(item.id)"
+    <div class="setup-grid">
+      <form class="setup-card" @submit.prevent="submit">
+        <section>
+          <label
+            >实验名称（选填）<input
+              v-model="state.draft.experimentName"
+              maxlength="200"
+              placeholder="例如：霍尔效应测螺线管磁场、阻尼单摆共振、酸碱滴定…" /></label
+          ><label
+            >想要什么模拟效果？<textarea
+              v-model="state.draft.simulationGoal"
+              maxlength="3000"
+              rows="3"
+              placeholder="例如：展示可拖动探头和电流滑块的磁场动态分布，实时显示磁感应强度并支持记录数据点…"
+            />
+          </label>
+        </section>
+        <section
+          class="material"
+          @dragover.prevent
+          @drop.prevent="upload($event.dataTransfer?.files[0])"
         >
-          <small>{{ item.discipline }}</small
-          ><strong>{{ item.name }}</strong
-          ><span>{{ item.parameterSchema.map((p) => p.name).join(' / ') }}</span
-          ><b>打开实验 →</b>
-        </SpotlightCard>
-      </div>
-    </section>
-    <h2 class="custom-title">或让 AI 生成专属实验</h2>
-    <form class="setup-card" @submit.prevent="submit">
-      <section>
-        <label
-          >实验名称（选填）<input
-            v-model="state.draft.experimentName"
-            maxlength="200"
-            placeholder="例如：霍尔效应测螺线管磁场、阻尼单摆共振、酸碱滴定…" /></label
-        ><label
-          >想要什么模拟效果？<textarea
-            v-model="state.draft.simulationGoal"
-            maxlength="3000"
-            rows="3"
-            placeholder="例如：展示可拖动探头和电流滑块的磁场动态分布，实时显示磁感应强度并支持记录数据点…"
+          <b>上传文件 / 截图</b>
+          <p>PDF / DOCX / TXT / MD / 图片，支持拖拽与 <kbd class="ui-kbd">Ctrl+V</kbd> 截图</p>
+          <input
+            ref="input"
+            hidden
+            type="file"
+            accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp"
+            @change="upload(($event.target as HTMLInputElement).files?.[0])"
+          /><button type="button" :disabled="busy" @click="input?.click()">
+            {{ busy ? '正在处理材料…' : '选择文件 / 截图' }}
+          </button>
+          <div v-if="state.fileName" class="file-pill">
+            {{ state.fileName }}<button type="button" @click="clear">移除</button>
+          </div>
+          <img
+            v-if="state.draft.imageDataUrl"
+            :src="state.draft.imageDataUrl"
+            alt="实验截图缩略图"
           />
-        </label>
-      </section>
-      <section
-        class="material"
-        @dragover.prevent
-        @drop.prevent="upload($event.dataTransfer?.files[0])"
-      >
-        <b>上传文件 / 截图</b>
-        <p>PDF / DOCX / TXT / MD / 图片，支持拖拽与 <kbd class="ui-kbd">Ctrl+V</kbd> 截图</p>
-        <input
-          ref="input"
-          hidden
-          type="file"
-          accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp"
-          @change="upload(($event.target as HTMLInputElement).files?.[0])"
-        /><button type="button" :disabled="busy" @click="input?.click()">
-          {{ busy ? '正在处理材料…' : '选择文件 / 截图' }}
+          <details v-if="state.draft.materialText">
+            <summary>核对已提取正文</summary>
+            <textarea
+              v-model="state.draft.materialText"
+              rows="5"
+              maxlength="16000"
+              aria-label="实验材料正文"
+            />
+          </details>
+          <small
+            >图片在本机压缩后直接发给 DeepSeek 看图；文本文件使用正文提取，不保存到工作台。</small
+          >
+        </section>
+        <p ref="errorPanel" v-if="error" role="alert" class="error">{{ error }}</p>
+        <RouterLink v-if="needsLogin" to="/login">前往登录开启 AI 生成 →</RouterLink>
+        <footer>
+          <button type="submit" class="primary" :disabled="busy">
+            {{ busy ? '正在处理，请稍候…' : '生成模拟实验 →' }}
+          </button>
+        </footer>
+      </form>
+      <aside class="prompt-gallery" aria-label="精选实验提示词">
+        <h2>精选实验提示词 · 点击一键填入</h2>
+        <p>选一个灵感，修改需求后再生成。示范卡片仅填入提示词，不是预制实验。</p>
+        <button v-for="e in examples" :key="e.title" type="button" @click="fillExample(e)">
+          <small>{{ e.discipline }}</small
+          ><strong>{{ e.title }}</strong
+          ><span>{{ e.goal }}</span
+          ><b>填入需求 ↗</b>
         </button>
-        <div v-if="state.fileName" class="file-pill">
-          {{ state.fileName }}<button type="button" @click="clear">移除</button>
-        </div>
-        <img v-if="state.draft.imageDataUrl" :src="state.draft.imageDataUrl" alt="实验截图缩略图" />
-        <details v-if="state.draft.materialText">
-          <summary>核对已提取正文</summary>
-          <textarea
-            v-model="state.draft.materialText"
-            rows="5"
-            maxlength="16000"
-            aria-label="实验材料正文"
-          />
-        </details>
-        <small
-          >图片在本机压缩后直接发给 DeepSeek 看图；文本文件使用正文提取，不保存到工作台。</small
-        >
-      </section>
-      <p ref="errorPanel" v-if="error" role="alert" class="error">{{ error }}</p>
-      <div v-if="needsLogin" class="examples">
-        <button type="button" @click="builtin()">体验 7 套内置交互式模拟实验</button
-        ><RouterLink to="/login">前往登录开启 AI 自定义生成 →</RouterLink>
-      </div>
-      <footer>
-        <label class="mode"
-          >生成方式<select v-model="state.draft.reasoningMode">
-            <option value="fast">快速生成</option>
-            <option value="deep">深度推导</option>
-          </select></label
-        ><button type="submit" class="primary" :disabled="busy">
-          {{ busy ? '正在处理，请稍候…' : '生成模拟实验 →' }}
-        </button>
-      </footer>
-    </form>
-    <div class="examples">
-      <small>不知道怎么试？点一个填入：</small
-      ><button v-for="e in examples" :key="e.title" @click="fillExample(e)">
-        {{ e.title }}
-      </button>
+      </aside>
     </div>
-    <button class="text-link" @click="builtin()">或直接打开 7 套内置确定性经典实验 →</button>
   </main>
 </template>
 <style scoped>
@@ -433,101 +419,66 @@ summary {
 
 <style scoped>
 .practice-setup {
-  max-width: 1060px;
+  max-width: 1440px;
 }
-.featured {
-  margin: 22px 0 30px;
-}
-.featured h2,
-.custom-title {
-  font-size: 20px;
-  margin: 0 0 8px;
-}
-.experiment-cards {
+.setup-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-}
-.experiment-cards button {
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 18px;
-  background: var(--surface-white);
-  min-width: 0;
-  transition:
-    border-color 0.2s,
-    transform 0.2s;
-}
-.experiment-cards button:hover {
-  border-color: var(--brand-primary);
-  transform: translateY(-2px);
-}
-.experiment-cards small,
-.experiment-cards b {
-  color: var(--brand-primary);
-  font-size: 12px;
-}
-.experiment-cards strong {
-  font-size: 16px;
-}
-.experiment-cards span {
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--text-secondary);
-  flex: 1;
+  grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+  gap: 24px;
+  align-items: start;
 }
 .setup-card {
-  max-width: 760px;
+  max-width: none;
+  min-width: 0;
 }
-.custom-title {
-  margin-top: 18px;
+.prompt-gallery {
+  display: grid;
+  gap: 12px;
+}
+.prompt-gallery h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.prompt-gallery > p {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+.prompt-gallery button {
+  text-align: left;
+  display: grid;
+  gap: 8px;
+  padding: 18px;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+.prompt-gallery small,
+.prompt-gallery b {
+  color: var(--primary);
+  font-size: 12px;
+}
+.prompt-gallery span {
+  line-height: 1.7;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.prompt-gallery button:hover {
+  border-color: var(--primary);
+}
+.setup-card footer {
+  justify-content: flex-end;
 }
 @media (max-width: 850px) {
-  .experiment-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 420px) {
-  .experiment-cards {
-    grid-template-columns: 1fr;
+  .setup-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>
 
 <style scoped>
-.setup-card,
-.featured {
-  background: var(--card);
-  color: var(--card-foreground);
-  border-color: var(--border);
-  border-radius: var(--radius-xl);
-}
-.experiment-cards button {
-  background: var(--card);
-  color: var(--card-foreground);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  box-shadow: none;
-}
-.experiment-cards small {
-  display: inline-flex;
-  align-self: start;
-  background: var(--accent);
-  color: var(--accent-foreground);
-  padding: 4px 8px;
-  border-radius: 999px;
-}
-.practice-setup button {
-  color: var(--card-foreground);
-}
-.practice-setup .primary {
-  background: var(--primary);
-  color: var(--primary-foreground);
-}
-.material {
-  background: var(--muted);
-  border-color: var(--input);
-}
+.prompt-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.prompt-gallery > h2, .prompt-gallery > p { grid-column: 1 / -1; }
+.prompt-gallery button { min-width: 0; }
+.prompt-gallery button span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.prompt-gallery button:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+@media (max-width: 600px) { .prompt-gallery { grid-template-columns: minmax(0, 1fr); } }
 </style>

@@ -26,7 +26,7 @@ async function enter() {
     const status = (cause as { response?: { status: number } }).response?.status
     if (!status || status >= 500) {
       await router.push('/preview?module=practice&offline=1')
-    } else error.value = extractApiError(cause, '体验入口暂时不可用，请重试或打开内置实验预览')
+    } else error.value = extractApiError(cause, '体验入口暂时不可用，请重试或查看实验提示词预览')
   } finally {
     busy.value = false
   }

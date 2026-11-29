@@ -11,26 +11,13 @@ with sync_playwright() as p:
     page.get_by_role('button',name='开启新演示（评委快速登录）',exact=True).click()
     page.wait_for_url('**/preview?module=practice&offline=1')
     assert page.locator('nav a.active').inner_text()=='模拟实验'
-    for model in ['rc','beam','normal','damped','projectile','power','binomial']:
-        page.goto(BASE+'/preview/practice/lab?modelId='+model)
-        page.locator('#experiment-workspace').wait_for()
-        assert '/login' not in page.url
-    page.goto(BASE+'/preview/practice/lab?modelId=rc')
-    controls=page.locator('#practice-variable-controls input[type=number]')
-    controls.first.wait_for()
-    page.get_by_role('button',name='保存快照',exact=True).click()
-    controls.first.fill('24'); controls.first.press('Tab')
-    page.get_by_role('button',name='保存快照',exact=True).click()
-    assert page.get_by_role('combobox',name='方案 B',exact=True).locator('option').count()==2
-    page.get_by_label('实验猜想',exact=False).fill('调大电阻，充电应更慢')
-    page.reload();page.get_by_label('实验猜想',exact=False).wait_for()
-    assert page.get_by_label('实验猜想',exact=False).input_value()=='调大电阻，充电应更慢'
-    page.get_by_role('button',name='AI 实验助教',exact=True).click()
-    page.get_by_role('button',name='解释当前曲线变化背后的公式',exact=True).click()
-    page.get_by_text('离线原理说明（未调用 AI）',exact=False).wait_for()
+    assert page.locator('.prompt-gallery button').count()==6
+    page.locator('.prompt-gallery button').first.click()
+    page.get_by_role('button',name='生成模拟实验 →',exact=True).click()
+    page.get_by_text('请先登录或使用评委快速登录',exact=False).wait_for()
     for width in [1440,390]:
         page.set_viewport_size({'width':width,'height':900})
-        for path in ['/','/login','/preview?module=learn','/preview?module=practice','/preview/practice/lab?modelId=rc']:
+        for path in ['/','/login','/preview?module=learn','/preview?module=practice']:
             page.goto(BASE+path)
             page.wait_for_timeout(400)
             for theme in ['light','dark']:
@@ -49,9 +36,9 @@ with sync_playwright() as p:
     page.goto(BASE+'/')
     assert '企业级 RAG' not in page.locator('body').inner_text()
     assert 'REST API' not in page.locator('body').inner_text()
-    page.locator('.btn-cta-primary').click()
+    page.get_by_role('button',name='进入格物问津 / 评委快速体验',exact=True).click()
     page.get_by_role('dialog').wait_for()
     assert page.get_by_role('dialog').evaluate('e=>!e.closest(".home")')
     assert not errors,errors
-    print('PASS offline fallback, 7 public labs, snapshots, notes, tutor, profile, modal and 1440/390 light/dark overflow')
+    print('PASS offline preview, six AI prompt cards/login gate, profile, modal and 1440/390 light/dark overflow')
     browser.close()

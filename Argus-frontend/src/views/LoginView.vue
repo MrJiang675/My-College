@@ -95,14 +95,14 @@ async function handleExperienceLogin() {
       <p>专为大学生打造的 AI 模拟实验与校园效率工作台</p>
       <SpotlightCard :interactive="false"
         ><strong>模拟实验工作台</strong>
-        <p>7 套经典学科仿真即点即玩，AI 按需生成交互画布。</p></SpotlightCard
+        <p>从一个实验问题出发，由 AI 按需生成交互画布。</p></SpotlightCard
       ><SpotlightCard :interactive="false"
         ><strong>群通知防坑闭环</strong>
         <p>贴入通知，核对校园档案，拆清要求与行动日程。</p></SpotlightCard
       ><SpotlightCard :interactive="false"
         ><strong>校园协作与面试</strong>
         <p>小组共享资料，整理个人贡献，带着经历练习面试。</p></SpotlightCard
-      ><RouterLink to="/preview?module=practice">先试试免登录模拟实验 →</RouterLink>
+      >
     </aside>
     <section class="auth-zone">
       <RouterLink class="back-home" to="/">← 返回首页</RouterLink>

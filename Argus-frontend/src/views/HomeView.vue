@@ -54,7 +54,7 @@ const features = [
     key: 'practice',
     code: '02',
     title: '模拟实验',
-    desc: '7 套经典学科仿真，即点即玩；带上一个问题，让 AI 按需生成交互画布。',
+    desc: '描述你的实验需求，让 AI 按需生成交互画布，边调整参数边观察现象。',
     detail: '调参数 · 看变化 · 比方案',
     large: true,
   },
@@ -183,8 +183,8 @@ const cases = [
           让好奇成为实验，让信息成为机会，让每一步大学生活都有据可循。<br />从课堂里的一个问题，到下一段属于你的经历。
         </p>
         <div class="hero-actions">
-          <ShimmerButton @click="router.push('/preview?module=practice')"
-            >免登录体验模拟实验 →</ShimmerButton
+          <ShimmerButton @click="router.push('/app/college/practice')"
+            >开启 AI 模拟实验 →</ShimmerButton
           ><button class="btn-outline" @click="openAuthModal(true)">
             进入格物问津 / 评委快速体验
           </button>
@@ -193,8 +193,8 @@ const cases = [
         <!-- Metrics -->
         <div class="hero-metrics">
           <div class="metric">
-            <span class="metric-value"><NumberTicker :value="7" suffix=" 套" /></span>
-            <span class="metric-label">内置经典实验</span>
+            <span class="metric-value"><NumberTicker :value="6" suffix=" 例" /></span>
+            <span class="metric-label">精选实验提示词</span>
           </div>
           <div class="metric-divider"></div>
           <div class="metric">
@@ -207,7 +207,7 @@ const cases = [
             <span class="metric-label">课程资料组织</span>
           </div>
         </div>
-        <p class="metric-label">内置实验数量与模块数量；实验结果遵循所列模型假设。</p>
+        <p class="metric-label">提示词与成长入口数量；AI 仿真供原理观察，不替代真实测量。</p>
       </div>
     </section>
 
