@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
+import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'vue-router'
 import http, { extractApiError } from '@/api/http'
 import { usePracticeSession, hasPracticeInput } from '../usePracticeSession'
-import { defaultModel } from '../models'
+import { experimentPlugins, type BuiltinKind, defaultModel } from '../models'
 const props = defineProps<{ preview?: boolean }>()
+const needsLogin = ref(false),
+  auth = useAuthStore()
 const state = usePracticeSession(),
   router = useRouter(),
   input = ref<HTMLInputElement>(),
@@ -108,18 +111,25 @@ async function submit() {
     error.value = '请先写下想做的实验，或上传一份实验材料'
     return
   }
-  if (props.preview) {
-    await router.push('/login')
+  if (props.preview || !auth.isAuthenticated) {
+    needsLogin.value = true
+    error.value = 'AI 自定义生成需要后端与登录态，你可以先体验完整的内置实验。'
     return
   }
   state.mode = 'ai'
   state.result = undefined
   await router.push('/app/college/practice/lab')
 }
-function builtin() {
+function builtin(kind: BuiltinKind = 'rc') {
   state.mode = 'builtin'
-  state.model ??= defaultModel('rc')
-  router.push(props.preview ? '/login' : '/app/college/practice/lab')
+  state.model = defaultModel(kind)
+  router.push({
+    path:
+      props.preview || !auth.isAuthenticated
+        ? '/preview/practice/lab'
+        : '/app/college/practice/lab',
+    query: { modelId: kind },
+  })
 }
 function fillExample(e: { title: string; goal: string }) {
   state.draft.experimentName = e.title
@@ -143,10 +153,25 @@ const examples = [
 <template>
   <main class="practice-setup" @paste="paste">
     <header>
-      <small>02 专业实践</small>
+      <small>02 模拟实验</small>
       <h1>你想做什么模拟实验？</h1>
       <p>先告诉我实验主题和想观察的模拟效果，或上传实验材料与截图，提交后进入专属模拟实验画面。</p>
     </header>
+    <section class="featured" aria-label="精选内置模拟实验">
+      <header>
+        <h2>先选一套，即点即玩</h2>
+        <p>7 套经典学科实验 · 免登录 · 本地确定性计算</p>
+      </header>
+      <div class="experiment-cards">
+        <button v-for="item in experimentPlugins" :key="item.id" @click="builtin(item.id)">
+          <small>{{ item.discipline }}</small
+          ><strong>{{ item.name }}</strong
+          ><span>{{ item.parameterSchema.map((p) => p.name).join(' / ') }}</span
+          ><b>打开实验 →</b>
+        </button>
+      </div>
+    </section>
+    <h2 class="custom-title">或让 AI 生成专属实验</h2>
     <form class="setup-card" @submit.prevent="submit">
       <section>
         <label
@@ -197,6 +222,10 @@ const examples = [
         >
       </section>
       <p v-if="error" role="alert" class="error">{{ error }}</p>
+      <div v-if="needsLogin" class="examples">
+        <button type="button" @click="builtin()">体验 7 套内置交互式模拟实验</button
+        ><RouterLink to="/login">前往登录开启 AI 自定义生成 →</RouterLink>
+      </div>
       <footer>
         <label class="mode"
           >生成方式<select v-model="state.draft.reasoningMode">
@@ -212,7 +241,7 @@ const examples = [
         {{ e.title }}
       </button>
     </div>
-    <button class="text-link" @click="builtin">或直接打开 7 套内置确定性经典实验 →</button>
+    <button class="text-link" @click="builtin()">或直接打开 7 套内置确定性经典实验 →</button>
   </main>
 </template>
 <style scoped>
@@ -371,6 +400,71 @@ summary {
   }
   .primary {
     padding: 12px;
+  }
+}
+</style>
+
+<style scoped>
+.practice-setup {
+  max-width: 1060px;
+}
+.featured {
+  margin: 22px 0 30px;
+}
+.featured h2,
+.custom-title {
+  font-size: 20px;
+  margin: 0 0 8px;
+}
+.experiment-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.experiment-cards button {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  background: var(--surface-white);
+  min-width: 0;
+  transition:
+    border-color 0.2s,
+    transform 0.2s;
+}
+.experiment-cards button:hover {
+  border-color: var(--brand-primary);
+  transform: translateY(-2px);
+}
+.experiment-cards small,
+.experiment-cards b {
+  color: var(--brand-primary);
+  font-size: 12px;
+}
+.experiment-cards strong {
+  font-size: 16px;
+}
+.experiment-cards span {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  flex: 1;
+}
+.setup-card {
+  max-width: 760px;
+}
+.custom-title {
+  margin-top: 18px;
+}
+@media (max-width: 850px) {
+  .experiment-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 420px) {
+  .experiment-cards {
+    grid-template-columns: 1fr;
   }
 }
 </style>

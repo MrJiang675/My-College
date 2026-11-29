@@ -64,7 +64,7 @@ export const moduleGuides: Record<ModuleGuideKey, ModuleGuide> = {
     ],
   },
   practice: {
-    title: '专业实践',
+    title: '模拟实验',
     subtitle: '电学、力学、统计的确定性实验与采访核实',
     steps: [
       '描述想验证的现象，或粘贴实验指导书、采访原话与报道。',

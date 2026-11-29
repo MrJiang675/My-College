@@ -113,12 +113,12 @@ async function handleExperienceLogin() {
 </script>
 
 <template>
-  <el-dialog
+  <Teleport to="body"><el-dialog append-to-body :z-index="2500"
     :model-value="visible"
     :show-close="true"
     :close-on-click-modal="false"
     :close-on-press-escape="false"
-    width="420px"
+    width="min(420px, calc(100vw - 32px))"
     top="15vh"
     @update:model-value="(val: boolean) => emit('update:visible', val)"
   >
@@ -179,7 +179,7 @@ async function handleExperienceLogin() {
         <span v-else>登录中...</span>
       </button>
     </form>
-  </el-dialog>
+  </el-dialog></Teleport>
 </template>
 
 <style scoped>

@@ -119,7 +119,7 @@
   }
 }
 .profile-card {
-  margin-bottom: 24px;
+  margin-bottom: 72px;
   padding: 22px;
 }
 .profile-grid {
@@ -174,7 +174,7 @@
   justify-content: space-between;
   gap: 24px;
   min-height: 180px;
-  margin-bottom: 24px;
+  margin-bottom: 72px;
   padding: 30px 34px;
   overflow: hidden;
   border-radius: var(--radius-lg);
@@ -314,7 +314,7 @@
   place-items: center;
   width: 38px;
   height: 38px;
-  margin-bottom: 12px;
+  margin-bottom: 72px;
   border-radius: 10px;
   background: var(--surface-accent);
   color: var(--brand-primary);
@@ -878,7 +878,7 @@
 .sync-status {
   position: fixed;
   right: 24px;
-  bottom: 20px;
+  bottom: 72px;
   z-index: 20;
   display: inline-flex;
   align-items: center;
@@ -1028,13 +1028,13 @@
   }
   .sync-status {
     right: 12px;
-    bottom: 12px;
+    bottom: 72px;
   }
 }
 
 .floating-assistant {
   position: fixed;
-  bottom: 24px;
+  bottom: 72px;
   right: 24px;
   z-index: 8;
   padding: 12px 18px;
@@ -1044,8 +1044,13 @@
   box-shadow: var(--shadow-xs);
 }
 .profile-adaptation {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 12px 0;
   color: var(--text-secondary);
   font-size: 13px;
 }
+
+.profile-adaptation input[type="checkbox"] { width: auto; flex: 0 0 auto; margin: 0; }
+.floating-assistant, .sync-status { max-width: calc(100vw - 48px); white-space: normal; overflow-wrap: anywhere; }

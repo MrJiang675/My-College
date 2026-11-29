@@ -2,16 +2,14 @@ import type {NoticeAnalysis} from '@/types/notice'
 import { demoSamples, type DemoSample, type DemoPreset } from '@/constants/demoSamples'
 import { presetMode, useDemoPresetReplay } from '@/composables/useDemoPresetReplay'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { useRoute } from 'vue-router'
 import http, { extractApiError } from '@/api/http'
 import { createAssistantSession, streamAssistantMessage } from '@/api/assistant'
 import { streamAskQuestion } from '@/api/qa'
 import { fetchGroups, type GroupItem } from '@/api/group'
 import { useAuthStore } from '@/stores/auth'
-import { moduleGuides, type ModuleGuideKey } from '@/constants/moduleGuides'
+import { type ModuleGuideKey } from '@/constants/moduleGuides'
 import {
-  defaultModel,
-  experimentPlugins,
   skill,
   validModel,
   valueAt,
@@ -63,7 +61,7 @@ export function useCollegeWorkspace(props: { moduleOverride?: string; previewMod
   const names: Record<string, string> = {
     project: '我的项目',
     learn: '学习助手',
-    practice: '专业实践',
+    practice: '模拟实验',
     opps: '校园机会与办事',
     career: '升学就业',
     experience: '我的经历',

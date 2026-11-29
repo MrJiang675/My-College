@@ -87,7 +87,8 @@ async function handleExperienceLogin() {
     <div class="login-theme-toggle">
       <ThemeToggle />
     </div>
-    <div class="login-card">
+    <aside class="login-brand"><b>Argus 学生工作台</b><h2>让大学里的每一个问题<br>都有下一步。</h2><p>专为大学生打造的 AI 模拟实验与校园效率工作台</p><article><strong>模拟实验工作台</strong><p>7 套经典学科仿真即点即玩，AI 按需生成交互画布。</p></article><article><strong>群通知防坑闭环</strong><p>贴入通知，核对校园档案，拆清要求与行动日程。</p></article><article><strong>校园协作与面试</strong><p>小组共享资料，整理个人贡献，带着经历练习面试。</p></article><RouterLink to="/preview?module=practice">先试试免登录模拟实验 →</RouterLink></aside>
+    <section class="auth-zone"><RouterLink class="back-home" to="/">← 返回首页</RouterLink><div class="login-card">
       <a href="/" class="login-logo">
         <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
           <defs>
@@ -104,9 +105,8 @@ async function handleExperienceLogin() {
       </a>
 
       <h1>登录</h1>
-      <p class="subtitle">使用您的账号登录Argus 学生工作台</p>
+      <p class="subtitle">登录已有账号，或创建自己的体验空间</p>
 
-      <DemoGuestButton />
     <form class="login-form" @submit.prevent="handleLogin">
         <div class="input-group">
           <label>登录标识</label>
@@ -138,7 +138,7 @@ async function handleExperienceLogin() {
       </form>
 
       <button type="button" class="btn-experience" :disabled="loading" @click="openExperienceForm">
-        体验用户
+        使用用户名自动注册 / 体验
       </button>
 
       <form v-if="showExperience" class="login-form experience-form" @submit.prevent="handleExperienceLogin">
@@ -160,8 +160,9 @@ async function handleExperienceLogin() {
         </button>
       </form>
 
+      <DemoGuestButton />
       <p class="form-footer">体验账号会自动创建，管理员账号仍需密码验证。</p>
-    </div>
+    </div></section>
   </div>
 </template>
 
@@ -326,4 +327,7 @@ async function handleExperienceLogin() {
   color: var(--text-secondary);
 }
 
+</style>
+
+<style scoped>.login-page{display:grid;grid-template-columns:52% 48%;padding:0;background:var(--page-background);align-items:stretch}.login-brand{padding:clamp(36px,6vw,90px);display:flex;flex-direction:column;justify-content:center;background:radial-gradient(ellipse at top left,#17657466,transparent 70%),linear-gradient(135deg,#102f39,#11212d);color:#fff;min-height:100vh}.login-brand>b{font-size:18px;color:#a7e2d9}.login-brand h2{font-size:clamp(28px,3vw,44px);line-height:1.4;margin:30px 0 18px}.login-brand>p{color:#d0e4e7;line-height:1.8;margin-bottom:22px}.login-brand article{padding:15px 18px;margin:7px 0;border:1px solid #ffffff30;border-radius:12px;background:#ffffff08}.login-brand article p{font-size:13px;line-height:1.7;color:#d0e4e7;margin:6px 0 0}.login-brand>a{color:#a7e2d9;margin-top:22px;font-size:14px}.auth-zone{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:90px 32px 40px;position:relative;min-width:0}.back-home{position:absolute;left:32px;top:32px;font-size:13px;color:var(--text-secondary)}.login-card{max-width:440px;padding:32px}.subtitle{line-height:1.7;text-wrap:pretty;word-break:normal}.btn-login{background:#176574!important;color:#fff!important}.btn-login:hover{background:#115560!important}.login-theme-toggle{z-index:20}.login-brand strong{color:#fff}@media(max-width:800px){.login-page{grid-template-columns:1fr}.login-brand{display:none}.auth-zone{padding:90px 16px 28px;min-height:100dvh}.login-card{padding:26px 22px}.back-home{left:20px;top:28px}.login-theme-toggle{right:16px}}
 </style>

@@ -9,17 +9,18 @@ const route = useRoute()
     <header>
       <b>Argus · 前端样例预览</b><ThemeToggle /><RouterLink to="/login">登录真实工作台</RouterLink>
     </header>
-    <p>当前为独立本地预览，内置演示带标识，自由提问需要后端与登录态。</p>
+    <p>当前为纯前端离线演示模式，内置 7 套模拟实验与样例功能可直接体验；AI 自由生成需要后端与登录态。</p>
     <nav>
       <RouterLink
         v-for="item in [
           { key: 'learn', name: '学习助手' },
-          { key: 'practice', name: '专业实践' },
+          { key: 'practice', name: '模拟实验' },
           { key: 'opps', name: '校园机会与办事' },
           { key: 'experience', name: '我的经历' },
           { key: 'career', name: '升学就业' },
         ]"
         :key="item.key"
+        :class="{ active: (route.query.module || 'learn') === item.key }"
         :to="'/preview?module=' + item.key"
         >{{ item.name }}</RouterLink
       >
@@ -48,4 +49,5 @@ nav a {
   border-radius: 8px;
   color: var(--text-primary);
 }
+nav a.active { background: #176574; color: #fff; border-color: #176574; font-weight: 700; }
 </style>

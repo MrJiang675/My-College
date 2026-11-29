@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
+import ThemeToggle from '@/components/ThemeToggle.vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { simulateStream, repairSimulation, type SimulationResult } from '@/api/simulation'
 import { extractApiError } from '@/api/http'
@@ -10,7 +11,14 @@ import { usePracticeSession, hasPracticeInput } from '../usePracticeSession'
 import { experimentPlugins, defaultModel, pluginFor, type Model } from '../models'
 import MarkdownContent from '@/components/MarkdownContent.vue'
 import ExperimentWorkspace from '../ExperimentWorkspace.vue'
+import ExperimentStudyNotes from './ExperimentStudyNotes.vue'
+import ExperimentTutor from './ExperimentTutor.vue'
+import ExperimentComparison from './ExperimentComparison.vue'
+import { builtinSnapshot, type StudySnapshot } from '../experimentStudy'
+import { modelValues, computeModel } from '../models'
 import AiSimulationSandbox from './AiSimulationSandbox.vue'
+const props = defineProps<{ preview?: boolean }>(),
+  route = useRoute()
 const state = usePracticeSession(),
   auth = useAuthStore(),
   router = useRouter()
@@ -23,6 +31,42 @@ const busy = ref(false),
   showCode = ref(false),
   feedback = ref(''),
   records = ref<Record<string, string | number>[]>([])
+const experiment = ref<InstanceType<typeof ExperimentWorkspace>>(),
+  leftOpen = ref(true),
+  rightOpen = ref(true),
+  mobilePane = ref('canvas'),
+  rightTab = ref('variables'),
+  shots = ref<StudySnapshot[]>([])
+const experimentId = computed(
+  () =>
+    String(state.owner || 'preview') +
+    ':' +
+    (state.mode === 'builtin' ? state.model?.kind : state.draft.experimentName || 'custom'),
+)
+const currentContext = computed(() =>
+  state.mode === 'builtin' && state.model
+    ? JSON.stringify(
+        {
+          实验: pluginFor(state.model).name,
+          参数: modelValues(state.model),
+          单位: pluginFor(state.model).parameterSchema.map((p) => p.name + ' ' + p.unit),
+          指标: computeModel(state.model).metrics,
+        },
+        null,
+        2,
+      )
+    : JSON.stringify(
+        {
+          实验: state.result?.title || state.draft.experimentName,
+          最近记录: records.value.at(-1) || '尚未记录，不能推断实时参数',
+        },
+        null,
+        2,
+      ),
+)
+function resetModel() {
+  if (state.mode === 'builtin' && state.model) state.model = defaultModel(state.model.kind)
+}
 let controller: AbortController | undefined,
   closed = false,
   sequence = 0
@@ -34,6 +78,10 @@ function stop() {
 }
 async function generate() {
   stop()
+  if (props.preview) {
+    error.value = '当前为纯前端预览，请登录后开启 AI 自定义生成'
+    return
+  }
   if (!hasPracticeInput(state.draft)) {
     error.value = '实验需求暂未保存，请返回提问页填写，或选择内置模型。'
     return
@@ -123,18 +171,34 @@ function builtin(kind: string) {
 }
 function back() {
   stop()
-  router.push('/app/college/practice')
+  router.push(props.preview ? '/preview?module=practice' : '/app/college/practice')
 }
 function setModel(m: Model) {
   state.model = m
 }
 function snapshot() {
-  if (state.model)
+  if (state.mode === 'builtin' && state.model) {
+    shots.value.unshift(builtinSnapshot(state.model))
     state.snapshots.unshift({
-      title: new Date().toLocaleString(),
+      title: new Date().toLocaleTimeString(),
       model: JSON.parse(JSON.stringify(state.model)),
     })
-  state.snapshots = state.snapshots.slice(0, 30)
+    state.snapshots = state.snapshots.slice(0, 30)
+  } else {
+    const row = records.value.at(-1)
+    if (!row) {
+      error.value = '请先在 AI 画布中记录当前数据点，再保存数值快照'
+      return
+    }
+    shots.value.unshift({
+      id: crypto.randomUUID(),
+      title: new Date().toLocaleTimeString(),
+      kind: 'ai:' + state.draft.experimentName,
+      parameters: {},
+      metrics: { ...row },
+    })
+  }
+  shots.value = shots.value.slice(0, 30)
 }
 function exportHtml() {
   if (state.result)
@@ -178,6 +242,14 @@ function adjust() {
   generate()
 }
 onMounted(() => {
+  if (props.preview || Object.hasOwn(experimentPlugins, String(route.query.modelId))) {
+    state.mode = 'builtin'
+    const key = String(route.query.modelId || 'rc')
+    state.model = defaultModel(
+      Object.hasOwn(experimentPlugins, key) ? (key as Model['kind']) : 'rc',
+    )
+    return
+  }
   if (state.mode === 'ai' && !state.result) generate()
   else if (state.mode === 'builtin' && !state.model) state.model = defaultModel('rc')
 })
@@ -188,6 +260,12 @@ onUnmounted(() => {
 </script>
 <template>
   <main class="practice-lab">
+    <div v-if="preview" class="boundary">
+      <strong>纯前端离线演示模式 · 内置实验在浏览器本地计算</strong><ThemeToggle /><RouterLink
+        to="/login"
+        >登录开启 AI 生成</RouterLink
+      >
+    </div>
     <header class="lab-toolbar">
       <div class="title">
         <button @click="back">← 返回重新提问 / 换材料</button
@@ -228,67 +306,143 @@ onUnmounted(() => {
           : '内置确定性模型：结果依赖所列公式、参数与适用假设，不能代替真实测量。'
       }}
     </p>
-    <div v-if="runtimeError && state.mode === 'ai'" role="alert" class="alert">
-      <b>沙盒运行报错</b>
-      <p>{{ runtimeError }}</p>
-      <button :disabled="repairing || busy" @click="repair">
-        {{ repairing ? '正在修复…' : '一键 AI 自动修复' }}</button
-      ><button @click="builtin('formula')">改用内置公式画图器兜底</button>
-    </div>
-    <section v-if="busy" class="progress-stage" aria-live="polite">
-      <span class="spinner" />
-      <h2>{{ status }}</h2>
-      <p>
-        已生成 <b>{{ received.toLocaleString() }}</b> 个字符
-      </p>
-      <small>理解实验原理 → 构建方程与动画 → 完善交互界面</small
-      ><button @click="back">取消并返回</button>
-    </section>
-    <section v-else-if="error && state.mode === 'ai'" class="progress-stage">
-      <h2>暂未生成实验画面</h2>
-      <p role="alert">{{ error }}</p>
-      <div>
-        <button class="primary" :disabled="repairing" @click="generate">重试生成</button
-        ><button @click="builtin('formula')">改用内置公式画图器兜底</button>
-      </div>
-    </section>
-    <AiSimulationSandbox
-      v-else-if="state.mode === 'ai' && state.result"
-      :html="state.result.html"
-      @error="runtimeError = $event"
-      @records="records = $event"
-    />
-    <ExperimentWorkspace
-      v-else-if="state.mode === 'builtin' && state.model"
-      :current="state.model"
-      :snapshots="state.snapshots"
-      @change="setModel"
-      @restore="setModel"
-      @snapshot="snapshot"
-      @import="back"
-      @news="back"
-      @ask="
-        (q) => {
-          state.draft.simulationGoal = q
-          back()
-        }
-      "
-    />
-    <details v-if="!busy && state.mode === 'ai' && state.result" class="extension">
-      <summary>实验原理摘要与继续微调</summary>
-      <MarkdownContent :content="state.result.summary" /><small
-        >模型：{{ state.result.usedModel }} ·
-        {{ state.result.reasoningMode }}。记录为模拟数据，非实测数据。</small
+    <nav class="pane-tabs" aria-label="实验台分区">
+      <button
+        v-for="tab in [
+          { id: 'method', name: '实验方法' },
+          { id: 'canvas', name: '交互画布' },
+          { id: 'controls', name: '变量 / 助教' },
+        ]"
+        :key="tab.id"
+        :aria-pressed="mobilePane === tab.id"
+        @click="mobilePane = tab.id"
       >
-      <form @submit.prevent="adjust">
-        <label
-          >继续微调本次模拟<input
-            v-model="feedback"
-            maxlength="1200"
-            placeholder="例如：把背景改成深色，并加上阻尼开关" /></label
-        ><button :disabled="repairing">按修改意见重新生成</button>
-      </form>
-    </details>
+        {{ tab.name }}
+      </button>
+    </nav>
+    <div class="layout-toggles">
+      <button @click="leftOpen = !leftOpen">{{ leftOpen ? '收起实验引导' : '展开实验引导' }}</button
+      ><button @click="rightOpen = !rightOpen">
+        {{ rightOpen ? '收起控制栏' : '展开控制栏' }}
+      </button>
+    </div>
+    <div class="study-grid" :class="{ 'left-closed': !leftOpen, 'right-closed': !rightOpen }">
+      <aside class="study-left study-pane" :class="{ active: mobilePane === 'method' }">
+        <ExperimentStudyNotes :experiment-id="experimentId" />
+        <h3>快速切换内置实验</h3>
+        <button
+          v-for="item in experimentPlugins"
+          :key="item.id"
+          :aria-pressed="state.mode === 'builtin' && state.model?.kind === item.id"
+          @click="builtin(item.id)"
+        >
+          {{ item.name }}
+        </button>
+      </aside>
+      <aside class="study-right study-pane" :class="{ active: mobilePane === 'controls' }">
+        <nav>
+          <button :aria-pressed="rightTab === 'variables'" @click="rightTab = 'variables'">
+            变量控制</button
+          ><button :aria-pressed="rightTab === 'tutor'" @click="rightTab = 'tutor'">
+            AI 实验助教
+          </button>
+        </nav>
+        <div v-show="rightTab === 'variables'">
+          <div id="practice-variable-controls" />
+          <p v-if="state.mode === 'ai'">
+            AI 实验的变量在隔离画布内部调节。记录当前数据点后，可保存数值快照。
+          </p>
+        </div>
+        <ExperimentTutor
+          v-show="rightTab === 'tutor'"
+          :context="currentContext"
+          :offline="!!preview || !auth.isAuthenticated"
+          :principle="
+            state.mode === 'builtin' && state.model
+              ? pluginFor(state.model).summary
+              : state.result?.summary || '请先选择实验'
+          "
+        />
+      </aside>
+      <section class="study-center study-pane" :class="{ active: mobilePane === 'canvas' }">
+        <div class="canvas-toolbar">
+          <span>{{
+            busy ? '流式生成中' : state.mode === 'builtin' ? '本地确定性计算' : 'AI 定性仿真'
+          }}</span
+          ><button v-if="state.mode === 'builtin'" @click="resetModel">重置参数</button
+          ><button :disabled="busy" @click="snapshot">保存快照</button
+          ><button v-if="state.mode === 'builtin'" @click="experiment?.exportRecord()">
+            导出实验记录
+          </button>
+        </div>
+        <p v-if="error && state.result" role="status">{{ error }}</p>
+        <div v-if="runtimeError && state.mode === 'ai'" role="alert" class="alert">
+          <b>沙盒运行报错</b>
+          <p>{{ runtimeError }}</p>
+          <button :disabled="repairing || busy" @click="repair">
+            {{ repairing ? '正在修复…' : '一键 AI 自动修复' }}</button
+          ><button @click="builtin('formula')">改用内置公式画图器兜底</button>
+        </div>
+        <section v-if="busy" class="progress-stage" aria-live="polite">
+          <span class="spinner" />
+          <h2>{{ status }}</h2>
+          <p>
+            已生成 <b>{{ received.toLocaleString() }}</b> 个字符
+          </p>
+          <small>理解实验原理 → 构建方程与动画 → 完善交互界面</small
+          ><button @click="back">取消并返回</button>
+        </section>
+        <section v-else-if="error && state.mode === 'ai' && !state.result" class="progress-stage">
+          <h2>暂未生成实验画面</h2>
+          <p role="alert">{{ error }}</p>
+          <div>
+            <button class="primary" :disabled="repairing" @click="generate">重试生成</button
+            ><button @click="builtin('formula')">改用内置公式画图器兜底</button>
+          </div>
+        </section>
+        <AiSimulationSandbox
+          v-else-if="state.mode === 'ai' && state.result"
+          :html="state.result.html"
+          @error="runtimeError = $event"
+          @records="records = $event"
+        />
+        <ExperimentWorkspace
+          ref="experiment"
+          embedded
+          controls-target="#practice-variable-controls"
+          v-else-if="state.mode === 'builtin' && state.model"
+          :current="state.model"
+          :snapshots="state.snapshots"
+          @change="setModel"
+          @restore="setModel"
+          @snapshot="snapshot"
+          @import="back"
+          @news="back"
+          @ask="
+            (q) => {
+              state.draft.simulationGoal = q
+              back()
+            }
+          "
+        />
+        <details v-if="!busy && state.mode === 'ai' && state.result" class="extension">
+          <summary>实验原理摘要与继续微调</summary>
+          <MarkdownContent :content="state.result.summary" /><small
+            >模型：{{ state.result.usedModel }} ·
+            {{ state.result.reasoningMode }}。记录为模拟数据，非实测数据。</small
+          >
+          <form @submit.prevent="adjust">
+            <label
+              >继续微调本次模拟<input
+                v-model="feedback"
+                maxlength="1200"
+                placeholder="例如：把背景改成深色，并加上阻尼开关" /></label
+            ><button :disabled="repairing">按修改意见重新生成</button>
+          </form>
+        </details>
+        <ExperimentComparison :shots="shots" />
+      </section>
+    </div>
     <el-dialog v-model="showCode" title="单文件仿真代码" width="min(980px,94vw)" append-to-body
       ><p>代码在隔离沙盒运行；下载后请保留安全策略。</p>
       <textarea
@@ -454,6 +608,137 @@ form input {
   }
   .lab-toolbar {
     gap: 9px;
+  }
+}
+</style>
+
+<style scoped>
+.study-grid {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr) 290px;
+  grid-template-areas: 'left center right';
+  gap: 14px;
+  align-items: start;
+}
+.study-left {
+  grid-area: left;
+}
+.study-center {
+  grid-area: center;
+  min-width: 0;
+}
+.study-right {
+  grid-area: right;
+  min-width: 0;
+}
+.study-left,
+.study-right {
+  padding: 14px;
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  background: var(--surface-white);
+}
+.study-left > button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 6px 0;
+}
+.study-right nav {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+.study-right nav button {
+  flex: 1;
+}
+.study-left h3 {
+  font-size: 15px;
+}
+.study-left button[aria-pressed='true'],
+.study-right button[aria-pressed='true'] {
+  background: var(--brand-primary);
+  color: white;
+}
+.canvas-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+.canvas-toolbar span {
+  margin-right: auto;
+  color: var(--text-secondary);
+}
+.pane-tabs {
+  display: none;
+}
+.layout-toggles {
+  display: flex;
+  justify-content: space-between;
+  margin: 10px 0;
+}
+.left-closed {
+  grid-template-columns: minmax(0, 1fr) 290px;
+  grid-template-areas: 'center right';
+}
+.left-closed > .study-left {
+  display: none;
+}
+.right-closed {
+  grid-template-columns: 230px minmax(0, 1fr);
+  grid-template-areas: 'left center';
+}
+.right-closed > .study-right {
+  display: none;
+}
+.left-closed.right-closed {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'center';
+}
+.study-center :deep(.sim-frame) {
+  background: white;
+}
+.study-center :deep(.lab) {
+  min-width: 0;
+}
+.study-center :deep(.hud) {
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+}
+@media (max-width: 1200px) {
+  .study-grid,
+  .left-closed,
+  .right-closed {
+    display: block;
+  }
+  .study-pane,
+  .left-closed > .study-left,
+  .right-closed > .study-right {
+    display: none;
+  }
+  .study-pane.active {
+    display: block;
+  }
+  .pane-tabs {
+    display: flex;
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .pane-tabs button {
+    flex: 1;
+  }
+  .pane-tabs [aria-pressed='true'] {
+    background: var(--brand-primary);
+    color: white;
+  }
+  .layout-toggles {
+    display: none;
+  }
+  .study-right,
+  .study-left {
+    margin-bottom: 14px;
   }
 }
 </style>

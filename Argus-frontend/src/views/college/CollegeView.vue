@@ -1,17 +1,62 @@
 <script setup lang="ts">
-const uploader=ref<InstanceType<typeof MaterialFileUploader>>()
-import {ref,computed} from 'vue'
+function saveProfile() {
+  profile.value = false
+  flush()
+}
+const uploader = ref<InstanceType<typeof MaterialFileUploader>>()
+import { ref, computed } from 'vue'
 import MarkdownContent from '@/components/MarkdownContent.vue'
 import PracticeSetupPage from './components/PracticeSetupPage.vue'
-import {moduleInputConfig} from '@/constants/moduleInputConfig'
-function loadNoticeScenario(source:string,name:string){page.value.source=source;page.value.sourceName=name;page.value.sampleId=undefined;page.value.sampleOriginal=undefined}
-function switchNoticeProfile(college:string,grade:string){state.value.dept=college;state.value.grade=grade}
-function saveNoticeStatement(text:string){const key='career-'+state.value.track;state.value.pages[key]??=newPage();state.value.pages[key].applicationDraft=text}
-function exportWorkspace(){const url=URL.createObjectURL(new Blob([JSON.stringify(state.value,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='Argus-工作台备份.json';a.click();URL.revokeObjectURL(url)}
-function clearHistory(){if(window.confirm('清空当前页对话？请先导出需要保留的内容。')){page.value.turns=[];flush()}}
-function openGlobalAssistant(){if(props.previewMode){warning.value='当前为样例预览，请登录真实工作台后使用助教。';return}window.dispatchEvent(new CustomEvent('argus:show-assistant'))}
-function removeEntry(id:string){if(window.confirm('删除这项经历？'))state.value.entries=state.value.entries.filter(e=>e.id!==id)}
-function applyMaterial(text:string,name:string){page.value.source=text.slice(0,16000);page.value.sourceName=name;warning.value=text.length>16000?'本轮材料已截取前 16000 字，请拆分继续提问。':''}
+import { moduleInputConfig } from '@/constants/moduleInputConfig'
+// 切换通知样例时清除上一份材料的来源标记。
+function loadNoticeScenario(source: string, name: string) {
+  page.value.source = source
+  page.value.sourceName = name
+  page.value.sampleId = undefined
+  page.value.sampleOriginal = undefined
+}
+function switchNoticeProfile(college: string, grade: string) {
+  state.value.dept = college
+  state.value.grade = grade
+}
+function saveNoticeStatement(text: string) {
+  const key = 'career-' + state.value.track
+  state.value.pages[key] ??= newPage()
+  state.value.pages[key].applicationDraft = text
+}
+// 仅导出当前浏览器中的工作台内容，不发起后端写入。
+function exportWorkspace() {
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(state.value, null, 2)], { type: 'application/json' }),
+  )
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'Argus-工作台备份.json'
+  a.click()
+  URL.revokeObjectURL(url)
+}
+function clearHistory() {
+  if (window.confirm('清空当前页对话？请先导出需要保留的内容。')) {
+    page.value.turns = []
+    flush()
+  }
+}
+function openGlobalAssistant() {
+  if (props.previewMode) {
+    warning.value = '当前为样例预览，请登录真实工作台后使用助教。'
+    return
+  }
+  window.dispatchEvent(new CustomEvent('argus:show-assistant'))
+}
+function removeEntry(id: string) {
+  if (window.confirm('删除这项经历？'))
+    state.value.entries = state.value.entries.filter((e) => e.id !== id)
+}
+function applyMaterial(text: string, name: string) {
+  page.value.source = text.slice(0, 16000)
+  page.value.sourceName = name
+  warning.value = text.length > 16000 ? '本轮材料已截取前 16000 字，请拆分继续提问。' : ''
+}
 
 import MaterialFileUploader from '@/components/MaterialFileUploader.vue'
 import LearningContextPanel from './components/LearningContextPanel.vue'
@@ -30,10 +75,14 @@ import ModuleGuideHeader from '@/components/ModuleGuideHeader.vue'
 import EmptyExampleCards from '@/components/EmptyExampleCards.vue'
 import ExperimentWorkspace from './ExperimentWorkspace.vue'
 import { useCollegeWorkspace } from './useCollegeWorkspace'
-const inputConfig=computed(()=>moduleInputConfig[mod.value]||moduleInputConfig.experience!)
-const props = defineProps<{ moduleOverride?: string; previewMode?: boolean;projectExample?:boolean }>()
+const inputConfig = computed(() => moduleInputConfig[mod.value] || moduleInputConfig.experience!)
+const props = defineProps<{
+  moduleOverride?: string
+  previewMode?: boolean
+  projectExample?: boolean
+}>()
 const {
-loadInterviewExample,
+  loadInterviewExample,
   resetDemoWorkspace,
   names,
   route,
@@ -104,8 +153,8 @@ loadInterviewExample,
 </script>
 
 <template>
-  <PracticeSetupPage v-if="mod==='practice'" :preview="props.previewMode" />
-  <main v-else class="college" :class="{'is-notice-module':mod==='opps'}">
+  <PracticeSetupPage v-if="mod === 'practice'" :preview="props.previewMode" />
+  <main v-else class="college" :class="{ 'is-notice-module': mod === 'opps' }">
     <div v-if="warning || conflictHint || loadError" class="college-alert" role="alert">
       <span>{{ conflictHint || loadError || warning }}</span>
       <button v-if="loadError" type="button" @click="loadWorkspace">重试</button>
@@ -131,16 +180,15 @@ loadInterviewExample,
           >
             重置演示数据
           </button>
-          <button
-            v-if="!home"
-            type="button"
-            class="btn-secondary"
-            @click="openGlobalAssistant"
-          >
+          <button v-if="!home" type="button" class="btn-secondary" @click="openGlobalAssistant">
             问助手
           </button>
           <button type="button" class="btn-secondary" @click="profile = !profile">
-            {{ state.major || '填写专业' }} · 校园档案
+            {{
+              state.school && state.major
+                ? [state.school, state.major, state.grade].filter(Boolean).join(' · ')
+                : '填写校园档案'
+            }}
           </button>
           <button v-if="home" type="button" class="btn-secondary" @click="overviewOpen = true">
             30 秒看懂
@@ -151,7 +199,8 @@ loadInterviewExample,
       <CampusProfileCard
         :visible="profile"
         :state="state"
-        @save="profile = false; flush()"
+        @close="profile = false"
+        @save="saveProfile"
       />
 
       <template v-if="home">
@@ -251,8 +300,31 @@ loadInterviewExample,
           </button>
         </div>
 
-        <OpportunitiesPanel :mod="mod" :notices="notices" @load="loadNotices" @use="useNotice" @fetched="loadNoticeScenario" />
-        <NoticeActionDashboard v-if="mod==='opps'" v-model:materials="page.noticeMaterials" :source="page.source" :profile="{school:state.school,college:state.dept,major:state.major,grade:state.grade}" :enabled="adaptProfile" v-model:analysis="page.noticeAnalysis" :entries="state.entries" @load="loadNoticeScenario" @profile="switchNoticeProfile" @statement="saveNoticeStatement" @adapt="adaptProfile=$event" />
+        <OpportunitiesPanel
+          :mod="mod"
+          :notices="notices"
+          @load="loadNotices"
+          @use="useNotice"
+          @fetched="loadNoticeScenario"
+        />
+        <NoticeActionDashboard
+          v-if="mod === 'opps'"
+          v-model:materials="page.noticeMaterials"
+          :source="page.source"
+          :profile="{
+            school: state.school,
+            college: state.dept,
+            major: state.major,
+            grade: state.grade,
+          }"
+          :enabled="adaptProfile"
+          v-model:analysis="page.noticeAnalysis"
+          :entries="state.entries"
+          @load="loadNoticeScenario"
+          @profile="switchNoticeProfile"
+          @statement="saveNoticeStatement"
+          @adapt="adaptProfile = $event"
+        />
 
         <section v-if="mod === 'practice' && !page.model" class="panel" style="padding: 16px">
           <h2>已注册确定性计算模型</h2>
@@ -267,11 +339,7 @@ loadInterviewExample,
           </button>
           <p>你也可以描述任意专业的任务，助手将核对是否具备数值模型。</p>
         </section>
-        <section
-          v-if="['experience', 'project'].includes(mod)"
-          class="panel"
-          style="padding: 16px"
-        >
+        <section v-if="['experience', 'project'].includes(mod)" class="panel" style="padding: 16px">
           <button type="button" class="btn-secondary" @click="loadGrowthSample">
             载入典型学生成长示例</button
           ><button type="button" class="btn-secondary" @click="clearGrowthSample">
@@ -279,12 +347,16 @@ loadInterviewExample,
           </button>
           <p>示例记录带标识，收录前请替换为本人真实成果。</p>
         </section>
-        <label v-if="mod!=='opps'" class="profile-adaptation"
+        <label v-if="mod !== 'opps'" class="profile-adaptation"
           ><input v-model="adaptProfile" type="checkbox" />结合校园档案 ·
           {{ state.school || '学校未填' }} / {{ state.major || '跨专业任务' }} /
           {{ state.grade || '年级未填' }}</label
         >
-        <DemoSampleBar v-if="!['opps','career'].includes(mod)" :module="mod" @load="loadDemoSample" />
+        <DemoSampleBar
+          v-if="!['opps', 'career'].includes(mod)"
+          :module="mod"
+          @load="loadDemoSample"
+        />
         <button
           v-if="replayEngine.replaying.value"
           type="button"
@@ -294,8 +366,22 @@ loadInterviewExample,
           停止样例演示
         </button>
 
-        <CareerWorkflow v-if="mod==='career'" :page="page" :track="state.track" :entries="state.entries" :busy="busy" :live="live" :save="saveBeforeInterview" @send="send" @sample="loadGrowthSample" />
-        <div v-if="!['opps','career'].includes(mod)" class="module-workspace" :class="{ 'is-practice': mod === 'practice', 'is-notice':mod==='opps' }">
+        <CareerWorkflow
+          v-if="mod === 'career'"
+          :page="page"
+          :track="state.track"
+          :entries="state.entries"
+          :busy="busy"
+          :live="live"
+          :save="saveBeforeInterview"
+          @send="send"
+          @sample="loadGrowthSample"
+        />
+        <div
+          v-if="!['opps', 'career'].includes(mod)"
+          class="module-workspace"
+          :class="{ 'is-practice': mod === 'practice', 'is-notice': mod === 'opps' }"
+        >
           <div class="module-main">
             <section v-if="mod === 'learn'" class="panel" style="padding: 10px">
               <button
@@ -329,11 +415,15 @@ loadInterviewExample,
                   }}</small>
                 </label>
 
-                <section class="material-input" aria-labelledby="material-title" @paste="uploader?.paste($event)">
+                <section
+                  class="material-input"
+                  aria-labelledby="material-title"
+                  @paste="uploader?.paste($event)"
+                >
                   <div class="material-input__header">
                     <div>
-                      <strong id="material-title">{{inputConfig.materialTitle}}</strong>
-                      <small>{{inputConfig.materialSubtitle}}</small>
+                      <strong id="material-title">{{ inputConfig.materialTitle }}</strong>
+                      <small>{{ inputConfig.materialSubtitle }}</small>
                     </div>
                     <button
                       v-if="page.sourceName"
@@ -344,9 +434,13 @@ loadInterviewExample,
                       移除
                     </button>
                   </div>
-                  <div class="upload-tags"><small v-for="tag in inputConfig.recommendedUploads" :key="tag">{{tag}}</small></div>
+                  <div class="upload-tags">
+                    <small v-for="tag in inputConfig.recommendedUploads" :key="tag">{{
+                      tag
+                    }}</small>
+                  </div>
                   <MaterialFileUploader ref="uploader" @extracted="applyMaterial" />
-                  <small v-if="page.sourceName">{{page.sourceName}}</small>
+                  <small v-if="page.sourceName">{{ page.sourceName }}</small>
                   <textarea
                     v-model="page.source"
                     aria-label="材料原文"
@@ -359,17 +453,27 @@ loadInterviewExample,
                 </section>
 
                 <label class="field">
-                  <span>{{inputConfig.taskLabel}}</span>
+                  <span>{{ inputConfig.taskLabel }}</span>
                   <textarea
                     ref="draftInput"
                     v-model="page.draft"
-                    :required="mod!=='opps'"
+                    :required="mod !== 'opps'"
                     maxlength="3500"
                     aria-label="给助手的任务"
                     :placeholder="inputConfig.taskPlaceholder"
                   ></textarea>
                 </label>
-                <div class="upload-tags"><button v-for="action in inputConfig.quickActions" :key="action" type="button" class="btn-secondary" @click="fillExample(action)">{{action}}</button></div>
+                <div class="upload-tags">
+                  <button
+                    v-for="action in inputConfig.quickActions"
+                    :key="action"
+                    type="button"
+                    class="btn-secondary"
+                    @click="fillExample(action)"
+                  >
+                    {{ action }}
+                  </button>
+                </div>
                 <div class="composer-actions">
                   <small>{{ page.draft.length }} / 3500</small>
                   <button class="btn-primary" type="submit" :disabled="busy">
@@ -409,7 +513,8 @@ loadInterviewExample,
             </section>
 
             <section v-if="mod === 'practice' && page.model" class="experiment-panel">
-              <ExperimentWorkspace @news="loadInterviewExample"
+              <ExperimentWorkspace
+                @news="loadInterviewExample"
                 :current="page.model"
                 :previous="page.previous"
                 :snapshots="state.snapshots"
@@ -436,7 +541,9 @@ loadInterviewExample,
               />
             </section>
 
-            <div v-if="busy" class="streaming-status" aria-live="polite"><MarkdownContent :content="live||'正在整理回答…'" /></div>
+            <div v-if="busy" class="streaming-status" aria-live="polite">
+              <MarkdownContent :content="live || '正在整理回答…'" />
+            </div>
 
             <section v-if="page.turns.length" class="turns" aria-label="对话记录">
               <article
@@ -497,11 +604,22 @@ loadInterviewExample,
               :group="page.group"
             />
 
-
-
             <section v-if="mod === 'project'" class="context-card panel">
               <span class="section-kicker">收录闭环</span>
-              <h2>项目 → 经历</h2><label>当前项目状态<select :value="page.projectStatus||'ONGOING'" @change="page.projectStatus=($event.target as HTMLSelectElement).value as 'ONGOING'|'DONE'"><option value="ONGOING">进行中</option><option value="DONE">已完成</option></select></label>
+              <h2>项目 → 经历</h2>
+              <label
+                >当前项目状态<select
+                  :value="page.projectStatus || 'ONGOING'"
+                  @change="
+                    page.projectStatus = ($event.target as HTMLSelectElement).value as
+                      | 'ONGOING'
+                      | 'DONE'
+                  "
+                >
+                  <option value="ONGOING">进行中</option>
+                  <option value="DONE">已完成</option>
+                </select></label
+              >
               <label
                 >粘贴零散记录<textarea
                   v-model="page.source"
@@ -564,24 +682,16 @@ loadInterviewExample,
                 "
               >
                 <span>{{ snap.title }}</span>
-                <strong
-                  >{{ pluginFor(snap.model).name }} · 恢复参数</strong
-                >
+                <strong>{{ pluginFor(snap.model).name }} · 恢复参数</strong>
               </button>
             </section>
           </aside>
         </div>
       </template>
 
-      <button
-        v-if="!home"
-        class="floating-assistant"
-        type="button"
-        @click="openGlobalAssistant"
-      >
+      <button v-if="!home" class="floating-assistant" type="button" @click="openGlobalAssistant">
         Argus · {{ moduleCodes[mod] }} 助教
       </button>
-
 
       <button
         class="sync-status"
@@ -601,9 +711,36 @@ loadInterviewExample,
 <style scoped src="./college.css"></style>
 
 <style scoped>
-.module-workspace.is-notice{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
-.is-notice-module .profile-adaptation{display:flex;align-items:center;gap:8px;margin:12px 0}.is-notice-module .profile-adaptation input{width:auto}
-@media(max-width:1100px){.module-workspace.is-notice{grid-template-columns:minmax(0,1fr)}}
+.module-workspace.is-notice {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+}
+.is-notice-module .profile-adaptation {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+.is-notice-module .profile-adaptation input {
+  width: auto;
+}
+@media (max-width: 1100px) {
+  .module-workspace.is-notice {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 </style>
 
-<style scoped>.upload-tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.upload-tags small{padding:4px 8px;border-radius:99px;background:var(--accent-soft);color:var(--text-secondary)}</style>
+<style scoped>
+.upload-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.upload-tags small {
+  padding: 4px 8px;
+  border-radius: 99px;
+  background: var(--accent-soft);
+  color: var(--text-secondary);
+}
+</style>
