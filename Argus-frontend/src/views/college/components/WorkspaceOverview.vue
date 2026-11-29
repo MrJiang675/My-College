@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { moduleGuides, type ModuleGuideKey } from '@/constants/moduleGuides'
 import NumberTicker from '@/components/ui/NumberTicker.vue'
-withDefaults(
-  defineProps<{ profileCompletion?: number; materialCount?: number; entryCount?: number }>(),
-  { profileCompletion: 0, materialCount: 0, entryCount: 0 },
+const props = withDefaults(
+  defineProps<{ profileCompletion?: number; materialCount?: number; entryCount?: number; guideKey?: ModuleGuideKey }>(),
+  { profileCompletion: 0, materialCount: 0, entryCount: 0, guideKey: 'college' },
 )
+const guide = computed(() => moduleGuides[props.guideKey])
 const visible = defineModel<boolean>()
 const emit = defineEmits<{ dismiss: [permanent: boolean] }>()
 </script>
@@ -52,6 +55,7 @@ const emit = defineEmits<{ dismiss: [permanent: boolean] }>()
         </li>
       </ol>
     </div>
+    <details class="current-module-guide"><summary>{{ guide.title }} · 使用说明与能力边界</summary><ol><li v-for="step in guide.steps" :key="step">{{ step }}</li></ol><p v-if="guide.example">可以这样问：{{ guide.example }}</p><p v-for="item in guide.boundaries" :key="item">{{ item }}</p></details>
     <template #footer>
       <button type="button" class="btn-secondary" @click="emit('dismiss', true)">不再提示</button>
       <button type="button" class="btn-primary" @click="emit('dismiss', false)">开始使用</button>
@@ -59,3 +63,5 @@ const emit = defineEmits<{ dismiss: [permanent: boolean] }>()
   </el-dialog>
 </template>
 <style scoped src="../college.css"></style>
+
+<style scoped>.current-module-guide{line-height:1.7;padding:14px;background:var(--muted);border-radius:12px;margin-top:16px}.current-module-guide summary{cursor:pointer;font-weight:600}.current-module-guide li{margin:10px 0}</style>

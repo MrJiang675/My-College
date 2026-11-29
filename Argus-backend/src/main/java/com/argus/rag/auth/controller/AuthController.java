@@ -64,8 +64,11 @@ public class AuthController {
     @org.springframework.beans.factory.annotation.Value("${argus.rag.auth.demo-guest-enabled:false}")
     private boolean demoGuestEnabled;
 
+    public record GuestRequest(@jakarta.validation.constraints.Size(max=128) String previousResumeToken){@Override public String toString(){return "GuestRequest[redacted]";}}
+    public record ResumeRequest(@jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max=128) String resumeToken){@Override public String toString(){return "ResumeRequest[redacted]";}}
+    public ApiResponse<AuthTokensResponse> guest(HttpServletResponse response){return guest(null,response);}
     @PostMapping("/demo-guest")
-    public synchronized ApiResponse<AuthTokensResponse> guest(HttpServletResponse response) {
+    public synchronized ApiResponse<AuthTokensResponse> guest(@Valid @RequestBody(required=false) GuestRequest request,HttpServletResponse response) {
         if (!demoGuestEnabled) throw new com.argus.rag.common.exception.BusinessException("体验入口暂未开启");
         long now = System.currentTimeMillis();
         if (now - guestWindow >= 60000) {
@@ -74,10 +77,13 @@ public class AuthController {
         }
         if (guestCount.incrementAndGet() > 30)
             throw new com.argus.rag.common.exception.BusinessException("体验人数较多，请稍后再试");
-        AuthTokens tokens = authService.createDemoGuest();
+        AuthTokens tokens = authService.createDemoGuest(request==null?null:request.previousResumeToken());
         authCookieSupport.writeRefreshTokenCookie(response, tokens.refreshToken());
         return ApiResponse.success(AuthTokensResponse.from(tokens));
     }
+
+    @PostMapping("/demo-guest/resume")
+    public ApiResponse<AuthTokensResponse> resume(@Valid @RequestBody ResumeRequest request,HttpServletResponse response){if(!demoGuestEnabled)throw new com.argus.rag.common.exception.BusinessException("体验入口暂未开启");var tokens=authService.resumeDemoGuest(request.resumeToken());authCookieSupport.writeRefreshTokenCookie(response,tokens.refreshToken());return ApiResponse.success(AuthTokensResponse.from(tokens));}
 
     /** 刷新令牌：从 Cookie 读取 refresh token，返回新的 access token 和 refresh token */
     @PostMapping("/refresh")

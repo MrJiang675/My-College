@@ -7,6 +7,8 @@ import CareerMatrix from './CareerMatrix.vue'
 import CareerDraftPanel from './CareerDraftPanel.vue'
 import type { StudentExperience } from '@/types/notice'
 type CareerPage = {
+  backgroundText?: string
+  careerQuickMode?: boolean
   targetRole?: string
   careerStep?: number
   genericAdvice?: boolean
@@ -52,6 +54,7 @@ watch(
   },
 )
 function go(n: number) {
+  props.page.careerQuickMode = false
   props.page.careerStep = n
   nextTick(() =>
     document
@@ -100,6 +103,7 @@ function select(id: string) {
     : [...(props.page.selected || []), id]
 }
 function send() {
+  props.page.careerQuickMode = false
   if (!props.page.targetRole?.trim()) {
     go(1)
     error.value = '请先确认目标'
@@ -125,9 +129,62 @@ async function interview() {
     error.value = '当前工作尚未保存，请先同步后再进入面试'
   }
 }
+function quickReady() {
+  error.value = ''
+  if (!props.page.targetRole?.trim()) { error.value = '请填写目标方向'; return false }
+  if (!props.page.backgroundText?.trim() && missingEntries.value) { error.value = '上传简历、勾选经历或用一句话介绍自己，任选一种即可'; return false }
+  if ((props.page.backgroundText || '').length > 12000) { error.value = '背景材料超过12000字，请先精简后继续'; return false }
+  return true
+}
+function quickAnalyze() {
+  if (!quickReady() || props.busy) return
+  props.page.careerQuickMode = true
+  props.page.genericAdvice = true
+  props.page.draft = '请针对目标“' + props.page.targetRole + '”，结合我提供的背景，分析匹配亮点、核心短板，给出3条可立即执行的建议。自述经历尚未核验，请勿当作已证明事实。'
+  emit('send')
+}
+async function quickInterview() {
+  if (!quickReady() || props.busy) return
+  try {
+    await props.save()
+    await router.push({ path: '/app/college/mock-interview', query: { track: props.track, start: '1' } })
+  } catch { error.value = '当前背景尚未保存，请先同步后再进入面试' }
+}
+function quickExample() {
+  props.page.backgroundText = '【内置示例，请替换本人事实】大三学生，学习过统计学与Python，参与校园出行调查，负责清洗问卷并制作图表，尚缺量化对照与个人贡献证明。希望找到数据分析实习。'
+  props.page.targetRole = '数据分析实习'
+}
 </script>
 <template>
   <section class="career-flow" aria-label="升学就业申请流程">
+    <section class="panel body">
+      <h2>30 秒极速开启 AI 对标与模拟面试</h2>
+      <p>上传简历、选择经历或一句话介绍，任选一种；佐证材料可以稍后补充。</p>
+      <label>目标方向<input v-model="page.targetRole" maxlength="200" aria-label="快速目标方向" placeholder="如：人工智能保研复试 / 前端开发实习" /></label>
+      <div class="prepare-grid">
+        <div><h3>上传简历 / 一句话介绍</h3>
+          <MaterialFileUploader @extracted="(text) => page.backgroundText = text" />
+          <textarea v-model="page.backgroundText" rows="5" maxlength="12000" aria-label="个人背景介绍" placeholder="说说你的学习、项目与目标，口语化描述也可以" />
+          <button @click="quickExample">评委示例：一键填入大三学生示范简历</button>
+        </div>
+        <div><h3>或：勾选已有个人经历</h3>
+          <button :disabled="!entries.length" @click="page.selected = entries.map(e => e.id)">全选已有经历</button>
+          <CareerDraftPanel :entries="entries" :selected="page.selected" @select="select" />
+          <p v-if="!entries.length">还没有经历也没关系，直接在左侧介绍自己即可。</p>
+        </div>
+      </div>
+      <p v-if="error" class="red" role="alert">{{ error }}</p>
+      <button class="primary" :disabled="busy" @click="quickAnalyze">立即 AI 能力对标</button>
+      <button :disabled="busy" @click="quickInterview">直接开始模拟面试 →</button>
+      <p>自述用于生成准备建议；未经核验的信息不会标为已证明能力。</p>
+    </section>
+    <section v-if="page.careerQuickMode" class="panel body" aria-live="polite">
+      <h2>目标匹配与下一步行动</h2>
+      <MarkdownContent v-if="busy" :content="live || '正在分析你的背景与目标…'" />
+      <article v-for="(turn, i) in [...page.turns].reverse()" :key="i"><b>{{ turn.q }}</b><MarkdownContent :content="turn.a" /></article>
+    </section>
+    <details class="panel body"><summary>高级选项：补充逐条佐证材料（选填，用于深度防夸大核验）</summary>
+
     <nav class="steps">
       <button :aria-current="step === 1 ? 'step' : undefined" @click="go(1)">1 设定目标</button
       ><button
@@ -268,6 +325,7 @@ async function interview() {
       ><button class="primary" @click="interview">基于当前目标与经历开始模拟面试</button>
       <p v-if="error" class="red">{{ error }}</p>
     </section>
+    </details>
   </section>
 </template>
 <style scoped>

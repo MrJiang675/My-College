@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.argus.rag.auth.mapper.DemoGuestMapper">
+ <select id="lockByHash" resultType="com.argus.rag.auth.mapper.DemoGuestMapper$Session">
+  SELECT user_id,pending_delete_at FROM demo_guest_sessions WHERE resume_hash=#{hash} FOR UPDATE
+ </select>
+ <select id="expired" resultType="java.lang.Long">
+  SELECT user_id FROM demo_guest_sessions WHERE pending_delete_at IS NOT NULL AND pending_delete_at &lt;= #{now}
+  ORDER BY pending_delete_at LIMIT 100 FOR UPDATE SKIP LOCKED
+ </select>
+</mapper>

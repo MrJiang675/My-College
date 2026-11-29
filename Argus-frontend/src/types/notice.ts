@@ -9,6 +9,7 @@ export type StudentExperience = {
 }
 export type NoticeAnalysis = {
   attachmentWarnings?: string[]
+  needsVerification?: string[]
   opportunity?: {
     level: string
     audience: string

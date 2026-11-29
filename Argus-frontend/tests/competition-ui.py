@@ -8,7 +8,7 @@ with sync_playwright() as p:
     page.on('pageerror', lambda e:errors.append(str(e)))
     page.route(BASE+'/api/**',lambda route:route.abort())
     page.goto(BASE+'/login')
-    page.get_by_role('button',name='评委免密一键体验（3 秒直达）',exact=True).click()
+    page.get_by_role('button',name='开启新演示（评委快速登录）',exact=True).click()
     page.wait_for_url('**/preview?module=practice&offline=1')
     assert page.locator('nav a.active').inner_text()=='模拟实验'
     for model in ['rc','beam','normal','damped','projectile','power','binomial']:
@@ -39,13 +39,13 @@ with sync_playwright() as p:
                 assert page.get_by_role('button',name='切换到'+('浅色' if theme=='light' else '深色')+'模式',exact=True).first.get_attribute('aria-pressed')=='true'
     page.set_viewport_size({'width':1440,'height':1000})
     page.goto(BASE+'/preview?module=learn')
-    page.get_by_role('button',name='填写校园档案',exact=True).click()
+    page.get_by_role('button',name='填写校园档案 ✎',exact=True).click()
     for field,value in [('学校','南京工程学院'),('学院','计算机工程学院'),('专业','软件工程'),('年级','大三')]:
         box=page.get_by_role('combobox',name=field,exact=True);box.locator('xpath=ancestor::div[contains(@class,"el-select__wrapper")]').click()
         if field!='年级':box.fill(value)
-        (page.get_by_role('option',name=value+' 江苏省',exact=True) if field=='学校' else page.get_by_role('option',name=value,exact=True)).click()
+        (page.get_by_role('option').filter(has=page.locator('.school-name').filter(has_text='南京工程学院')) if field=='学校' else page.get_by_role('option',name=value,exact=True)).click()
     page.get_by_role('button',name='保存档案',exact=True).click()
-    page.get_by_role('button',name='南京工程学院 · 软件工程 · 大三',exact=True).wait_for()
+    page.get_by_role('button',name='南京工程学院 · 软件工程 · 大三 ✎',exact=True).wait_for()
     page.goto(BASE+'/')
     assert '企业级 RAG' not in page.locator('body').inner_text()
     assert 'REST API' not in page.locator('body').inner_text()

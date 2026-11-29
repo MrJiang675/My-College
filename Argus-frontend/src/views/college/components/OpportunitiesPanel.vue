@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onUnmounted, ref } from 'vue'
 import http, { extractApiError } from '@/api/http'
 type Notice = { id: string; title: string; url: string }
 defineProps<{ mod: string; notices: Notice[] }>()
@@ -12,21 +12,30 @@ const url = ref(''),
   busy = ref(false),
   message = ref(''),
   expanded = ref(false)
+let controller: AbortController | undefined
+const failed = ref(false)
+onUnmounted(() => controller?.abort())
+function cancel() { controller?.abort(); message.value = '已取消抓取，可改为粘贴正文或截图。' }
 async function fetchUrl() {
+  if (busy.value) return
+  controller = new AbortController()
+  const request = controller
+  failed.value = false
   busy.value = true
   message.value = ''
   try {
     const { data } = await http.post(
       '/college/notices/fetch-url',
       { url: url.value },
-      { timeout: 11000 },
+      { timeout: 15000, signal: request.signal },
     )
+    if (request.signal.aborted) return
     const p = data.data
     emit('fetched', p.body, p.title + ' · ' + p.url + ' · ' + p.publishedAt)
-    if (p.body.length > 16000)
-      message.value = '正文已提取，本轮分析截取前 16000 字，请检查原网页和附件。'
+    const homepage = new URL(p.url).pathname.replace(/\//g, '') === ''
+    message.value = `已提取 ${p.body.length} 字正文并填入下方分析区。` + (p.body.length > 16000 ? '本轮分析使用前16000字，请检查原网页及附件。' : '') + (homepage ? '如需精准核对通知资格，建议粘贴具体通知详情页链接。' : '')
   } catch (e) {
-    message.value = extractApiError(e)
+    if (!request.signal.aborted) { failed.value = true; message.value = extractApiError(e) + ' 可直接复制正文或 Ctrl+V 贴截图。' }
   } finally {
     busy.value = false
   }
@@ -50,6 +59,7 @@ function example() {
         aria-label="官网通知链接"
         style="flex: 1; min-width: 180px"
       /><button class="btn-primary" :disabled="busy">{{ busy ? '正在抓取…' : '抓取正文' }}</button>
+      <button v-if="busy" type="button" class="btn-secondary" @click="cancel">取消</button>
     </form>
     <button type="button" class="btn-secondary" @click="example">
       评委示例：一键填入清华大学计算机系公开公告
@@ -60,7 +70,7 @@ function example() {
         ><button @click="emit('use', n)">引用正文</button>
       </li>
     </ul>
-    <p v-if="message" role="status">{{ message }}</p>
+    <p v-if="message" role="status" class="fetch-status" :class="{ failed }">{{ message }}</p>
   </section>
 </template>
 <style scoped src="../college.css"></style>
@@ -95,3 +105,5 @@ function example() {
   font-size: 12px;
 }
 </style>
+
+<style scoped>.fetch-status{padding:12px;border-radius:8px;background:var(--status-ready-bg);color:var(--status-ready);line-height:1.7}.fetch-status.failed{background:var(--status-error-bg);color:var(--status-error)}</style>

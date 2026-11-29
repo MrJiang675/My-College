@@ -46,6 +46,7 @@ public class AuthService {
     private final Clock clock;
     @org.springframework.beans.factory.annotation.Autowired
     private com.argus.rag.college.mapper.WorkspaceMapper workspaceMapper;
+    @org.springframework.beans.factory.annotation.Autowired private DemoGuestLifecycle demoLifecycle;
 
     public AuthService(
             UserMapper userMapper,
@@ -90,7 +91,10 @@ public class AuthService {
 
     /** Each review session owns a new account and normal refresh-token lifecycle. */
     @Transactional
-    public AuthTokens createDemoGuest() {
+    public AuthTokens createDemoGuest() { return createDemoGuest(null); }
+    @Transactional
+    public AuthTokens createDemoGuest(String previous) {
+        demoLifecycle.replace(previous);
         String username = "demo_guest_" + UUID.randomUUID().toString().replace("-", "");
         AuthTokens tokens = login(username, null);
         workspaceMapper.create(tokens.userId(), """
@@ -98,8 +102,10 @@ public class AuthService {
              "last":"learn","track":"实习","pages":{"learn":{"draft":"请帮我理解讲义中的成立条件","source":"","sourceName":"","turns":[]}},
              "entries":[{"id":"demo-course","project":"课程调研（演示）","text":"本人负责整理问卷和核对数据。请替换为自己的真实经历。","source":"演示报告待补充"}],"snapshots":[]}
             """);
-        return tokens;
+        return withResumeToken(tokens,demoLifecycle.issue(tokens.userId()));
     }
+    private AuthTokens withResumeToken(AuthTokens t,String resume){return new AuthTokens(t.userId(),t.accessToken(),t.refreshToken(),t.mustChangePassword(),t.currentUser(),resume);}
+    @Transactional public AuthTokens resumeDemoGuest(String resumeToken){long id=demoLifecycle.claim(resumeToken);User user=userMapper.selectById(id);if(user==null||!user.getUserCode().startsWith("demo_guest_"))throw new BusinessException("原演示空间不可恢复");ensureRefreshAllowed(user);refreshTokenService.revokeActiveTokens(id);var refresh=refreshTokenService.issueToken(id);return new AuthTokens(id,issueAccessToken(user),refresh.refreshToken(),false,toCurrentUser(user),demoLifecycle.issue(id));}
 
     @Transactional
     public AuthTokens refresh(String refreshToken) {
@@ -134,6 +140,7 @@ public class AuthService {
         if (refreshToken == null || refreshToken.isBlank()) {
             return;
         }
+        refreshTokenService.findActiveToken(refreshToken).ifPresent(record->{var user=userMapper.selectById(record.userId());if(user!=null&&user.getUserCode().startsWith("demo_guest_")){demoLifecycle.logout(user.getId());refreshTokenService.revokeActiveTokens(user.getId());}});
         boolean revoked = refreshTokenService.revokeToken(refreshToken);
         if (revoked) {
             log.info("用户登出成功");
@@ -294,8 +301,10 @@ public class AuthService {
             String accessToken,
             String refreshToken,
             boolean mustChangePassword,
-            CurrentUserService.CurrentUser currentUser
+            CurrentUserService.CurrentUser currentUser, String demoResumeToken
     ) {
+        @Override public String toString(){return "AuthTokens[userId="+userId+", credentials=REDACTED]";}
+        public AuthTokens(Long id,String access,String refresh,boolean change,CurrentUserService.CurrentUser user){this(id,access,refresh,change,user,null);}
     }
 
     private record LoginCommand(String loginId, String password, boolean hasPassword) {

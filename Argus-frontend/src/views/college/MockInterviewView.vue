@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import http, { extractApiError } from '@/api/http'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
+const router = useRouter()
 import MarkdownContent from '@/components/MarkdownContent.vue'
 import MaterialFileUploader from '@/components/MaterialFileUploader.vue'
 type Question = {
@@ -54,11 +55,17 @@ onMounted(async () => {
     selectedIds.value = career?.selected || []
     target.value = career?.targetRole || ''
     if (selectedIds.value.length) importEntries()
+    resume.value = [career?.backgroundText || '', resume.value].filter(Boolean).join('\n\n')
     profile.value = {
       school: state.school || '',
       college: state.dept || '',
       major: state.major || '',
       grade: state.grade || '',
+    }
+    if (route.query.start === '1') {
+      const query = { ...route.query }; delete query.start
+      await router.replace({ query })
+      if (target.value.trim() && resume.value.trim()) await generate()
     }
   } catch (e) {
     error.value = extractApiError(e, '档案暂未读取，可直接粘贴简历。')

@@ -147,8 +147,8 @@ export const moduleGuides: Record<ModuleGuideKey, ModuleGuide> = {
     title: '升学就业',
     subtitle: '从真实经历出发，深挖面试薄弱证据',
     steps: [
-      '填写目标岗位或院校方向，勾选已收录经历。',
-      '直接进入模拟面试，也可上传简历或载入示例。',
+      '填写目标岗位或院校方向，再上传简历、勾选经历或一句话介绍自己，任选一种。',
+      '点击立即 AI 能力对标或直接开始模拟面试，逐条佐证可稍后在高级选项补充。',
       '查看五道题命中的简历薄弱点，逐题作答。',
       '对照四维评分、示范回答和二轮追问，回到陈述继续改进。',
     ],
@@ -159,7 +159,7 @@ export const moduleGuides: Record<ModuleGuideKey, ModuleGuide> = {
         text: '对照这份要求，我勾选的哪段经历能证明实验能力？还缺什么佐证材料？',
       },
     ],
-    boundaries: ['没有可引用经历时，可先到我的项目记录并经本人确认后收录。'],
+    boundaries: ['自述和简历用于准备建议，未经核实不等于已证明能力；详细佐证为选填。'],
   },
   documents: {
     title: '文档管理',

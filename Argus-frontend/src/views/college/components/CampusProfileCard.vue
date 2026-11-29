@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { colleges, majorGroups, grades } from '@/constants/campusDict'
+import regions from '@/constants/china-campus-cities.json'
 import type { University } from '@/constants/chinaUniversities'
 const props = defineProps<{
   visible: boolean
+  demo?: boolean
   state: { school: string; dept: string; major: string; grade: string }
 }>()
 const emit = defineEmits<{ save: []; close: [] }>(),
@@ -13,25 +15,18 @@ const schoolsLoading = ref(false)
 const schoolsError = ref('')
 const schoolQuery = ref('')
 const normalize = (value: string) => value.normalize('NFKC').replace(/\s+/g, '').toLocaleLowerCase()
-const matchingSchools = computed(() => {
-  const query = normalize(schoolQuery.value)
-  return query
-    ? universities.value.filter((s) => normalize(s.name + s.province).includes(query))
-    : universities.value
+const province = ref(''), city = ref('')
+const order = new Intl.Collator('zh-CN-u-co-pinyin')
+const provinces = [...regions].sort((a,b)=>order.compare(a.name,b.name))
+const municipalities = ['北京市','天津市','上海市','重庆市']
+const cities = computed(()=>[...(regions.find(p=>p.name===province.value)?.children||[])].sort((a,b)=>order.compare(a.name,b.name)))
+const matchingSchools = computed(()=>{
+ const query=normalize(schoolQuery.value)
+ return universities.value.filter(s=>query ? normalize(s.name+s.province+s.city).includes(query) : (!province.value||s.province===province.value)&&(!city.value||s.city===city.value)).sort((a,b)=>order.compare(a.name,b.name))
 })
-const visibleSchools = computed(() => {
-  const limit = schoolQuery.value.trim() ? 80 : 60
-  const options = matchingSchools.value.slice(0, limit)
-  if (
-    !schoolQuery.value.trim() &&
-    props.state.school &&
-    !options.some((s) => s.name === props.state.school)
-  ) {
-    const selected = universities.value.find((s) => s.name === props.state.school)
-    if (selected) return [selected, ...options].slice(0, limit)
-  }
-  return options
-})
+const visibleSchools=computed(()=>matchingSchools.value.map(s=>({...s,label:s.name,value:s.name})))
+function browseProvince(){city.value='';schoolQuery.value=''}
+watch(()=>props.state.school,name=>{const school=universities.value.find(s=>s.name===name);if(school){province.value=school.province;city.value=municipalities.includes(school.province)?'':school.city}})
 function onSchoolVisible(open: boolean) {
   if (open) {
     schoolQuery.value = ''
@@ -47,6 +42,7 @@ async function loadSchools() {
   schoolsError.value = ''
   try {
     universities.value = (await import('@/constants/chinaUniversities')).universities
+    const selected=universities.value.find(s=>s.name===props.state.school);if(selected){province.value=selected.province;city.value=municipalities.includes(selected.province)?'':selected.city}
   } catch {
     schoolsError.value = '学校词典加载失败，仍可输入后回车填写。'
   } finally {
@@ -81,37 +77,11 @@ function save() {
       </div>
       <button type="button" class="btn-secondary" @click="emit('close')">收起</button>
     </header>
-    <div class="profile-grid">
+    <p v-if="demo" class="demo-profile-tip">已为演示账号预填默认档案，你可以直接下拉切换自己的学校、学院与专业，或点击右上角“收起”。</p>
+    <div class="profile-grid"><label>省份浏览<el-select v-model="province" aria-label="省份" filterable clearable @change="browseProvince" popper-class="campus-profile-select-popper"><el-option v-for="p in provinces" :key="p.code" :label="p.name" :value="p.name"/></el-select></label><label v-if="!municipalities.includes(province)">城市浏览<el-select v-model="city" aria-label="城市" filterable clearable :disabled="!province" @change="schoolQuery=''" popper-class="campus-profile-select-popper"><el-option v-for="c in cities" :key="c.name" :label="c.name" :value="c.name"/></el-select></label>
       <label
-        >学校（必填）<el-select
-          v-model="state.school"
-          aria-label="学校"
-          :filter-method="filterSchools"
-          :loading="schoolsLoading"
-          @visible-change="onSchoolVisible"
-          filterable
-          allow-create
-          default-first-option
-          clearable
-          popper-class="campus-profile-select-popper"
-          placeholder="搜索学校或自行输入"
-          ><el-option v-for="s in visibleSchools" :key="s.name" :label="s.name" :value="s.name"
-            ><span class="school-name">{{ s.name }}</span
-            ><small class="school-province">{{ s.province }}</small></el-option
-          >
-          <template #footer
-            ><p class="school-hint" role="status">
-              {{
-                schoolsError ||
-                `共收录 ${universities.length} 所本科院校，匹配 ${matchingSchools.length} 所，显示前 ${visibleSchools.length} 所；输入校名或省份搜索全部。未收录可输入后回车。`
-              }}
-            </p>
-            <button v-if="schoolsError" type="button" class="btn-secondary" @click="loadSchools">
-              重试加载
-            </button></template
-          ></el-select
-        ></label
-      ><label
+        >学校（必填）<el-select-v2 v-model="state.school" aria-label="学校" :filter-method="filterSchools" :loading="schoolsLoading" :options="visibleSchools" :height="260" filterable allow-create default-first-option clearable popper-class="campus-profile-select-popper" placeholder="搜索全国校名 / 城市 / 省份，或自行输入" @visible-change="onSchoolVisible"><template #default="{item}"><span class="school-name">{{item.label}}</span><small class="school-province">{{item.province}} {{item.city}}</small></template><template #footer><p class="school-hint" role="status">{{schoolsError || `共收录 ${universities.length} 所本科院校，当前匹配 ${visibleSchools.length} 所；按拼音 A–Z 排序，全量虚拟滚动，不截断。输入可搜索全国，未找到可回车自定义。`}}</p><button v-if="schoolsError" type="button" @click="loadSchools">重试加载</button></template></el-select-v2></label>
+      <label
         >学院<el-select
           v-model="state.dept"
           aria-label="学院"
@@ -235,3 +205,7 @@ header {
   font-weight: 700;
 }
 </style>
+
+<style>.campus-profile-select-popper .el-select-v2__option-item{display:flex;gap:10px;align-items:center}.campus-profile-select-popper .el-select-v2__wrap{scrollbar-width:thin;scrollbar-color:var(--primary) var(--muted)}.campus-profile-select-popper .el-select-v2__wrap::-webkit-scrollbar{width:8px;display:block}.campus-profile-select-popper .el-select-v2__wrap::-webkit-scrollbar-thumb{background:var(--primary);border-radius:8px}.campus-profile-select-popper .el-select-v2__option-item.is-selected{background:var(--accent);color:var(--accent-foreground)}</style><style scoped>.demo-profile-tip{padding:10px;background:var(--accent);color:var(--accent-foreground);border-radius:var(--radius-md);font-size:12px;line-height:1.7}.el-select-v2{width:100%;margin-top:8px}</style>
+
+<style>.campus-profile-select-popper .el-virtual-scrollbar{opacity:1!important;visibility:visible!important}.campus-profile-select-popper .el-select-dropdown__list{scrollbar-width:thin;scrollbar-color:var(--primary) var(--muted)}</style>

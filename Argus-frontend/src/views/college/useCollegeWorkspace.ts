@@ -47,6 +47,8 @@ export function useCollegeWorkspace(props: {
     noticeMaterials?: import('@/utils/noticeMaterials').MaterialRequirement[]
     noticeAnalysis?: NoticeAnalysis & { contextKey?: string }
     projectStatus?: 'ONGOING' | 'DONE'
+    backgroundText?: string
+    careerQuickMode?: boolean
     careerStep?: number
     genericAdvice?: boolean
     targetRole?: string
@@ -539,15 +541,18 @@ export function useCollegeWorkspace(props: {
         }
       } else if (
         ['practice', 'opps'].includes(module) ||
-        (module === 'learn' && !currentPage.group && currentPage.source.trim())
+        (module === 'learn' && !currentPage.group) ||
+        (module === 'career' && currentPage.careerQuickMode)
       ) {
-        const kind = module === 'practice' ? 'practice' : module === 'opps' ? 'notice' : 'reading'
-        const current = module === 'practice' ? currentPage.model : currentPage.turns.at(-1)?.q
+        const kind = module === 'practice' ? 'practice' : module === 'opps' ? 'notice' : module === 'career' ? 'career' : 'reading'
+        const current = module === 'practice' ? currentPage.model : module === 'career' ? currentPage.targetRole : currentPage.turns.at(-1)?.q
+        const background = module === 'career' ? [(currentPage.backgroundText || ''), ...state.value.entries.filter(e => currentPage.selected?.includes(e.id)).map(e => `${e.project}：${e.text}；证明位置：${e.source || '待补充'}`)].join('\n\n') : currentPage.source
+        if (background.length > 16000) throw Error('背景与经历总计超过16000字，请精简或减少勾选后重试')
         const { data } = await http.post(
           '/college/' + kind,
           {
             question,
-            source: currentPage.source,
+            source: background,
             current: current ?? null,
             moduleCode: moduleCodes[module],
             campusProfile: {
@@ -601,15 +606,16 @@ export function useCollegeWorkspace(props: {
                   typeof item === 'string' &&
                   item.trim() &&
                   (
-                    currentPage.source + (module === 'opps' ? action.officialEvidence || '' : '')
+                    background + (module === 'opps' ? action.officialEvidence || '' : '')
                   ).includes(item),
               )
             : []
           turn.citations = quotes.map(
-            (quote) => (currentPage.sourceName || '当前材料') + ' · ' + quote,
+            (quote) => (module === 'career' ? '个人背景（自述未核验）' : currentPage.sourceName || '当前材料') + ' · ' + quote,
           )
-          if (!turn.citations.length && module === 'learn')
+          if (!turn.citations.length && module === 'learn' && currentPage.source.trim().length >= 30)
             turn.a = '这份讲义中没有找到可核对的原句。'
+          if(module==='learn' && currentPage.source.trim().length<30 && !turn.a.includes('以上为通用知识讲解'))turn.a += '\n\n以上为通用知识讲解；上传你的课程讲义后可切换为逐句原文核对模式。'
         }
       } else if (module === 'learn' && currentPage.group) {
         if (question.length > 2000) throw Error('知识库单次问题最多 2000 字，请缩短问题后重试。')

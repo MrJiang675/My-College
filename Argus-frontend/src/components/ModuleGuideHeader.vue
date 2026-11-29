@@ -6,6 +6,7 @@ import ModuleGuidePopover from './ModuleGuidePopover.vue'
 const props = defineProps<{
   guideKey: ModuleGuideKey
   eyebrow?: string
+  hideGuide?: boolean
 }>()
 
 const guide = computed(() => moduleGuides[props.guideKey])
@@ -20,7 +21,7 @@ const guide = computed(() => moduleGuides[props.guideKey])
     </div>
     <div class="module-guide-header__actions">
       <slot name="actions" />
-      <ModuleGuidePopover :guide-key="guideKey" />
+      <ModuleGuidePopover v-if="!hideGuide" :guide-key="guideKey" />
     </div>
   </header>
 </template>

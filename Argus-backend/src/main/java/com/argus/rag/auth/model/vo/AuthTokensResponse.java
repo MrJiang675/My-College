@@ -9,10 +9,11 @@ import com.argus.rag.auth.service.AuthService.AuthTokens;
  */
 public record AuthTokensResponse(
         String accessToken,
-        CurrentUserProfileResponse currentUser
+        CurrentUserProfileResponse currentUser, String demoResumeToken
 ) {
 
+    @Override public String toString(){return "AuthTokensResponse[credentials=REDACTED]";}
     public static AuthTokensResponse from(AuthTokens tokens) {
-        return new AuthTokensResponse(tokens.accessToken(), CurrentUserProfileResponse.from(tokens.currentUser()));
+        return new AuthTokensResponse(tokens.accessToken(), CurrentUserProfileResponse.from(tokens.currentUser()),tokens.demoResumeToken());
     }
 }

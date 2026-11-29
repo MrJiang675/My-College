@@ -103,3 +103,10 @@
 - 涉及文件: 后端college/DeepSeekProperties、DeepSeekSimulationController、DeepSeekSimulationService及两个测试；application.yml/application-prod.yml；practice_simulation.st；deploy/nginx.conf；前端api/simulation与PracticeSetupPage/PracticeLabPage、流式回归脚本；两份simulation-stream文档及真实沙盒截图。
 - 改动内容摘要: 独立快速/深度模型和兼容参数，HTTP错误脱敏及SSE思考状态、防缓冲、协调超时；前端校验/鉴权/清query/解析和错误重试；紧凑完整生成预算。编译、93项后端测试、前端构建/流式回归通过；本机真实上游霍尔实验完整生成并运行隔离画布。
 - 对接注意事项: 当前官方及实测deepseek-flash有效，未盲目回退附件旧模型；新增DEEPSEEK_SIMULATION_DEEP_MODEL、DEEPSEEK_SIMULATION_THINKING_PARAMETERS_ENABLED、DEEPSEEK_SIMULATION_IMAGE_INPUT_ENABLED、ARGUS_MVC_ASYNC_TIMEOUT；读超时默认150秒。Nginx模板需部署方合并并核验实际站点，未部署/未改compose。Key只从环境注入，详见simulation-stream-troubleshooting.md。
+
+
+## [2026-11-29] 学生工作台七项体验修复
+- 改动动机：精简入口、降低评委体验门槛，补齐短主题学习与快速生涯分析，避免通知抓取卡住和结果文字墙。
+- 涉及文件：认证Controller/Service/响应模型/过滤器、新DemoGuestMapper及XML与Lifecycle，sql/demo-guest.sql；TaskController/PublicNoticeFetcher；CollegeView和档案/通知/生涯/面试组件；恢复composable、字典及学习样例；对应回归测试。完整列表见 student-experience-refinement-2026-11-29.md。
+- 改动内容摘要：三个顶部入口；演示首次档案、省市全量学校；120秒恢复与30秒物理清理；四学科示范讲义与短词通识讲解；安全压缩抓取/取消/明确反馈；通知结构化证据排版；简历/经历/一句话快速对标并带入面试。
+- 对接注意事项：启用新版演示入口前必须执行sql/demo-guest.sql；沿用ARGUS_DEMO_GUEST_ENABLED；恢复令牌只存摘要且轮换。只清已登记演示账号，保留共享他人数据；外部MinIO/ES垃圾回收未纳入。Java编译与105测试通过；前端构建、lint和夹具交互验证通过；官网因本机保留地址DNS被拒，真实模型和正常公网环境仍需联调。详见专项交接。

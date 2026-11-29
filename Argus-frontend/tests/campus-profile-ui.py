@@ -13,7 +13,7 @@ with sync_playwright() as p:
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.route(BASE+'/api/**',lambda r:r.abort())
     page.goto(BASE+'/preview?module=learn')
-    page.get_by_role('button',name='填写校园档案',exact=True).click()
+    page.get_by_role('button',name='填写校园档案 ✎',exact=True).click()
     school=page.get_by_role('combobox',name='学校',exact=True)
     def open_select(box):
         if box.get_attribute('aria-expanded')!='true':
@@ -34,7 +34,7 @@ with sync_playwright() as p:
     school.fill('江苏')
     page.wait_for_timeout(400)
     assert 0<visible.locator('.school-name').count()<=80
-    assert all('江苏省' in text for text in visible.get_by_role('option').filter(has=page.locator('.school-name')).all_inner_texts())
+    assert all('江苏省' in text for text in visible.get_by_role('option').filter(has=page.locator('.school-province',has_text='江苏省')).all_inner_texts())
     school.fill('海外自定义测试大学');school.press('Enter')
     assert '海外自定义测试大学' in page.locator('.profile-card').inner_text()
     open_select(school);school.fill('南京工程学院');page.get_by_role('option').filter(has=page.locator('.school-name').filter(has_text=re.compile('^南京工程学院$'))).click()
@@ -47,7 +47,7 @@ with sync_playwright() as p:
     for field,value in [('学院','计算机工程学院'),('专业','数学与应用数学')]:
         box=page.get_by_role('combobox',name=field,exact=True);open_select(box);box.fill(value);page.get_by_role('option',name=value,exact=True).click()
     page.get_by_role('button',name='保存档案',exact=True).click()
-    summary=page.get_by_role('button',name='南京工程学院 · 数学与应用数学 · 大五',exact=True)
+    summary=page.get_by_role('button',name='南京工程学院 · 数学与应用数学 · 大五 ✎',exact=True)
     summary.wait_for()
     for width in [1440,390]:
         page.set_viewport_size({'width':width,'height':900})
@@ -59,9 +59,9 @@ with sync_playwright() as p:
             open_select(school);school.fill('')
             page.wait_for_timeout(400)
             visible=page.locator('.el-popper.campus-profile-select-popper:visible')
-            wrap=visible.locator('.el-select-dropdown__wrap')
+            wrap=visible.locator('.el-select-dropdown__list')
             assert wrap.evaluate('e=>e.clientHeight<=260 && e.scrollHeight>e.clientHeight')
-            bar=visible.locator('.el-scrollbar__bar.is-vertical')
+            bar=visible.locator('.el-virtual-scrollbar')
             assert bar.evaluate('e=>getComputedStyle(e).display')!='none'
             thumb=bar.locator('.el-scrollbar__thumb');rect=thumb.bounding_box()
             assert rect and rect['height']>0

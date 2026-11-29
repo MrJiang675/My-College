@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { rememberDemoLogout } from '@/composables/useDemoResume'
 import {
   changePassword as changePasswordRequest,
   fetchCurrentUser,
@@ -85,6 +86,7 @@ export const useAuthStore = defineStore('auth', {
     async logout(): Promise<void> {
       try {
         await logoutRequest()
+        if(this.currentUser?.userCode.startsWith('demo_guest_')) rememberDemoLogout()
       } catch {
         // 远端退出失败时仍清理本地会话，避免界面残留登录态。
       } finally {
