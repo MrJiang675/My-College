@@ -48,4 +48,7 @@ button[aria-pressed='true'] {
   color: var(--brand-primary);
   box-shadow: var(--shadow-sm);
 }
+
+:global([data-theme='dark']) button { color: #cbd5e1; }
+:global([data-theme='dark']) button[aria-pressed='true'] { background: #1e3a4c; color: #fff; }
 </style>

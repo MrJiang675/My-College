@@ -12,11 +12,12 @@ async function enter() {
   busy.value = true
   error.value = ''
   try {
-    const { data } = await http.post<{ data: AuthSessionResponse }>('/auth/demo-guest')
+    const { data } = await http.post<{ data: AuthSessionResponse }>('/auth/demo-guest', undefined, {timeout:3000})
     auth.setSession(data.data.accessToken, data.data.currentUser)
     await router.push(auth.resolveLandingPath())
   } catch (cause) {
-    error.value = extractApiError(cause, '体验入口暂时不可用')
+    const status=(cause as {response?:{status:number}}).response?.status
+    if(!status||status>=500){await router.push('/preview?module=practice&offline=1')}else error.value = extractApiError(cause, '体验入口暂时不可用，请重试或打开内置实验预览')
   } finally {
     busy.value = false
   }
@@ -25,9 +26,9 @@ async function enter() {
 <template>
   <div class="demo-guest">
     <button type="button" :disabled="busy" @click="enter">
-      {{ busy ? '正在分配空间…' : '评委一键体验（独立空间，免注册）' }}
+      {{ busy ? '正在分配空间…' : '评委免密一键体验 · 3 秒直达工作台' }}
     </button>
-    <p>将为你分配独立演示空间，与他人的操作互不干扰</p>
+    <p>优先创建独立体验空间；连接不可用时自动进入标识清晰的离线预览</p>
     <p v-if="error" role="alert">{{ error }}</p>
   </div>
 </template>
@@ -38,7 +39,7 @@ async function enter() {
 .demo-guest button {
   width: 100%;
   padding: 12px;
-  background: var(--brand-primary, #315743);
+  background: #176574;
   color: white;
   border: 0;
   border-radius: 8px;

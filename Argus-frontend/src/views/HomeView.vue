@@ -37,7 +37,7 @@ onMounted(() => {
           }
         })
       },
-      { threshold: 0.15 },
+      { threshold: 0.08 },
     )
     reveals.forEach((el) => obs.observe(el))
   })
@@ -78,8 +78,8 @@ const steps = [
 
 const cases = [
   { icon: 'power', title: '课程学习', desc: '讲义精读、概念自测、课程问答' },
-  { icon: 'finance', title: '专业实践', desc: '实验条件核对、曲线对比、参数解释' },
-  { icon: 'education', title: '教育', desc: '课程知识库、学员自助答疑' },
+  { icon: 'finance', title: '模拟实验', desc: '实验条件核对、曲线对比、参数解释' },
+  { icon: 'education', title: '校园事务', desc: '通知核对、办事材料与行动提醒' },
   { icon: 'manufacture', title: '升学就业', desc: '项目经历、申请要求、证据整理' },
 ]
 </script>
@@ -152,9 +152,9 @@ const cases = [
           再把小组项目中的个人贡献沉淀为经历，用真实证据准备针对性面试。
         </p>
         <div class="hero-actions">
-          <RouterLink class="btn-outline" to="/preview?module=opps">先体验通知防坑闭环</RouterLink>
+          <RouterLink class="btn-outline" to="/preview?module=practice">进入模拟实验（免登录）</RouterLink>
           <button class="btn-primary" @click="openAuthModal(true)">
-            开始使用
+            登录 / 评委快速体验
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
               <path
                 d="M5 12H19M19 12L13 6M19 12L13 18"
@@ -230,7 +230,7 @@ const cases = [
         <div class="section-header scroll-reveal">
           <span class="section-tag">工作流程</span>
           <h2 class="section-title">把大学里的信息差，变成行动清单</h2>
-          <p class="section-desc">从零到一，快速构建企业级 RAG 应用</p>
+          <p class="section-desc">三步理清大学信息差，从读懂通知到立刻行动</p>
         </div>
 
         <div class="steps-list">
@@ -257,7 +257,7 @@ const cases = [
         <div class="section-header scroll-reveal">
           <span class="section-tag">应用场景</span>
           <h2 class="section-title">服务课程学习与校园成长</h2>
-          <p class="section-desc">灵活适配不同业务场景，释放企业知识资产价值</p>
+          <p class="section-desc">覆盖课内实验、校园事务与求职升学的完整大学周期</p>
         </div>
 
         <div class="cases-grid">
@@ -281,8 +281,8 @@ const cases = [
         <div class="cta-card scroll-reveal">
           <div class="cta-bg-orb cta-orb-1"></div>
           <div class="cta-bg-orb cta-orb-2"></div>
-          <h2>准备好构建您的<br />智能知识平台了吗？</h2>
-          <p>立即体验企业级 RAG + Agent 解决方案，让每一次提问都有据可查。</p>
+          <h2>准备好开启你的<br />智能大学工作台了吗？</h2>
+          <p>免注册直接体验模拟实验与通知防坑闭环，让每次学习与决策都有据可查。</p>
           <div class="cta-buttons">
             <button class="btn-cta-primary" @click="openAuthModal(true)">体验用户</button>
             <button class="btn-cta-outline" @click="navigateToApp()">进入我的大学</button>
@@ -328,9 +328,9 @@ const cases = [
           </div>
           <div class="footer-col">
             <h4>接口</h4>
-            <a href="#">REST API</a>
-            <a href="#">SSE 流式</a>
-            <a href="#">认证鉴权</a>
+            <RouterLink to="/preview?module=practice">模拟实验台</RouterLink>
+            <RouterLink to="/preview?module=opps">通知防坑指南</RouterLink>
+            <RouterLink to="/app/groups">校园协作小组</RouterLink>
           </div>
           <div class="footer-col">
             <h4>关于</h4>
@@ -1064,4 +1064,6 @@ const caseIcons: Record<string, string> = {
     gap: 32px;
   }
 }
+
+:global([data-theme='dark']) .btn-cta-primary { background: #fff; color: #174b48; }
 </style>

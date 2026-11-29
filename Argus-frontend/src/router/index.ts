@@ -4,11 +4,12 @@ import { useAuthStore } from '@/stores/auth'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
+    {path:'/preview/practice/lab',component:()=>import('../views/college/components/PracticeLabPage.vue'),props:{preview:true},meta:{title:'模拟实验 · 公开预览',publicPreview:true}},
     { path: '/college/mock-interview', redirect: '/app/college/mock-interview' },
     {
       path: '/preview',
       component: () => import('../views/college/PreviewWorkspace.vue'),
-      meta: { title: 'Argus 样例预览' },
+      meta: { title: 'Argus 样例预览',publicPreview:true },
     },
     // ── 公开页面（无侧边栏布局） ──
     {
@@ -30,8 +31,8 @@ const router = createRouter({
       component: () => import('../layouts/DefaultLayout.vue'),
       redirect: '/app/college',
       children: [
-        {path:'college/practice',component:()=>import('../views/college/components/PracticeSetupPage.vue'),meta:{title:'专业实践 · 提问与材料'}},
-        {path:'college/practice/lab',component:()=>import('../views/college/components/PracticeLabPage.vue'),meta:{title:'专业实践 · 模拟实验台'}},
+        {path:'college/practice',component:()=>import('../views/college/components/PracticeSetupPage.vue'),meta:{title:'模拟实验 · 提问与材料'}},
+        {path:'college/practice/lab',component:()=>import('../views/college/components/PracticeLabPage.vue'),meta:{title:'模拟实验 · 模拟实验台'}},
         { path: 'college/campus', redirect: '/app/college/opps?view=affairs' },
         { path: 'college/project', redirect: '/app/groups?tab=projects' },
         { path: 'college/experience', redirect: '/app/groups?tab=experience' },
@@ -140,7 +141,7 @@ router.afterEach((to) => {
 
 // 全局认证守卫
 router.beforeEach(async (to, _from, next) => {
-  if (to.path === '/preview') return next()
+  if (to.meta.publicPreview) return next()
   const authStore = useAuthStore()
   const isPublic =
     to.path === '/preview' || to.path === '/' || to.path === '/login' || to.name === 'not-found'

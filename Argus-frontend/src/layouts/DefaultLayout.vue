@@ -41,7 +41,7 @@ onUnmounted(() => window.removeEventListener('argus:workspace-progress', updateP
 const userName = computed(() => authStore.currentUser?.displayName ?? '同学')
 
 const currentTitle = computed(() => {
-  if (route.path.startsWith('/app/college/practice')) return '专业实践'
+  if (route.path.startsWith('/app/college/practice')) return '模拟实验'
   if (route.path === '/app/college/mock-interview') return '模拟面试'
   if (route.path === '/app/groups')
     return route.query.tab === 'experience'
@@ -151,7 +151,7 @@ const allMenuItems: MenuItem[] = [
   },
   ...[
     ['learn', '01 学习助手'],
-    ['practice', '02 专业实践'],
+    ['practice', '02 模拟实验'],
     ['opps', '03 校园机会与办事'],
     ['project', '04 我的项目'],
     ['career', '05 升学就业'],

@@ -1,3 +1,4 @@
+/* eslint-disable no-control-regex -- 文件名及归档路径必须过滤 ASCII 控制字符。 */
 /** ZIP STORE (no compression), UTF-8 filenames, CRC-32; files never leave this browser. */
 export type ZipEntry = { name: string; data: Blob | Uint8Array | string }
 export function safeFileName(name: string) {
@@ -35,7 +36,7 @@ export async function makeZip(entries: ZipEntry[], preservePaths = false): Promi
       preservePaths &&
       entry.name
         .split('/')
-        .some((p) => !p || p === '.' || p === '..' || /[\\:*?\"<>|\x00-\x1f]/.test(p))
+        .some((p) => !p || p === '.' || p === '..' || /[\\:*?"<>|\x00-\x1f]/.test(p))
     )
       throw Error('不安全的归档路径')
     const name = preservePaths ? entry.name : safeFileName(entry.name)

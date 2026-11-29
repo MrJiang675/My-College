@@ -13,6 +13,8 @@ import {
 } from './models'
 
 const props = defineProps<{
+  embedded?: boolean
+  controlsTarget?: string
   current: Model
   previous?: Model
   snapshots?: { title: string; model: Model }[]
@@ -160,11 +162,12 @@ const quickValues: Record<string, number[]> = {
   样本量: [10, 25, 100],
   均值: [0, 1, 2],
 }
+defineExpose({reset,lock,exportRecord})
 </script>
 
 <template>
-  <article class="lab" id="experiment-workspace">
-    <header>
+  <article class="lab" :class="{embedded}" id="experiment-workspace">
+    <header v-if="!embedded">
       <div>
         <small>确定性计算模型 · {{ plugin.discipline }}</small>
         <h2>{{ plugin.name }}</h2>
@@ -176,7 +179,7 @@ const quickValues: Record<string, number[]> = {
       </select>
     </header>
     <p class="flow">选模板 / 传指导书 → 提出预测 → 调一个变量 → 对照曲线 → 保存快照</p>
-    <nav aria-label="实验模板">
+    <nav v-if="!embedded" aria-label="实验模板">
       <button
         v-for="item in experimentPlugins"
         :key="item.id"
@@ -289,8 +292,9 @@ const quickValues: Record<string, number[]> = {
           ><button @click="requestExplanation">请助手解释差异</button>
         </div>
       </section>
-      <aside>
-        <nav>
+      <Teleport :to="controlsTarget||'body'" :disabled="!controlsTarget" defer><aside>
+        <p v-if="embedded">控制变量法：建议每次只调一个参数观察变化</p>
+        <nav v-if="!embedded">
           <button
             v-for="tab in ['参数调节', '实验步骤与假设', '历史快照对比']"
             :key="tab"
@@ -316,10 +320,11 @@ const quickValues: Record<string, number[]> = {
               :aria-label="param.name"
               :value="modelValues(current)[index]"
               :min="param.min"
-              :max="Math.min(param.max, Math.max(param.defaultValue * 4, 4))"
+              :max="Math.min(param.max, Math.max(param.defaultValue * 4, modelValues(current)[index] || 0, 4))"
               :step="param.step"
               @input="edit(index, ($event.target as HTMLInputElement).value)"
             />
+            <span class="scale"><small>{{param.min}} {{param.unit}}</small><b>{{modelValues(current)[index]}} {{param.unit}}</b><small>{{Math.min(param.max, Math.max(param.defaultValue * 4, modelValues(current)[index] || 0, 4))}} {{param.unit}}</small></span>
             <button
               v-for="v in quickValues[param.name] || []"
               :key="v"
@@ -351,7 +356,7 @@ const quickValues: Record<string, number[]> = {
           </button></template
         >
         <button class="primary" @click="emit('snapshot')">保存当前快照</button>
-      </aside>
+      </aside></Teleport>
     </div>
   </article>
 </template>
@@ -458,3 +463,5 @@ li {
   }
 }
 </style>
+
+<style scoped>.embedded{padding:10px;border:0}.embedded .lab-grid{grid-template-columns:minmax(0,1fr);margin-top:0}.embedded>.flow,.embedded>button,.embedded>p,.embedded .actions{display:none}.embedded svg{background:#fff;color:#162c3c;border:1px solid #cbd5e1;min-height:280px}.embedded svg path{stroke:#64748b}.scale{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:11px}.scale small{font-size:10px}.scale b{color:var(--brand-primary)}</style>
